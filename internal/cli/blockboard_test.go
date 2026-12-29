@@ -9,11 +9,11 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 
 	"github.com/mad01/box/internal/board"
 	"github.com/mad01/box/internal/input"
@@ -367,10 +367,7 @@ func TestBoardBlockOpensAPopup(t *testing.T) {
 	// The board draws all of its screen again and has the keys back.
 	o.waitForOutput(t, "second card")
 	o.press(t, "second")
-	waitForScreen(t, b, "1/2")
-	if screen := ansi.Strip(b.view.View().Content); !strings.Contains(screen, "> second ") {
-		t.Errorf("after the popup the board shows %q, want the filter second", screen)
-	}
+	waitForScreen(t, b, "> second ", "1/2")
 }
 
 func TestBoardBlockClosesOnEsc(t *testing.T) {
@@ -429,9 +426,12 @@ panels:
 		t.Errorf("the block took %v to end, want less than the 0.9 seconds a plugin has", took)
 	}
 	for name, group := range groups {
-		if groupRuns(group) {
+		// Only the leader: a child of it that was killed too stays a zombie
+		// until init reaps it.
+		if syscall.Kill(group, 0) == nil {
 			t.Errorf("the block is closed, and its %s still runs", name)
 		}
+		waitGroupEnds(t, group)
 	}
 }
 
