@@ -121,7 +121,9 @@ func TestStoppedGroupIsSignaledOnce(t *testing.T) {
 		want []syscall.Signal
 	}{
 		// No shell here: one can lose a SIGTERM that comes as it starts a program.
-		{"it ends on SIGTERM", []string{"yes"}, []syscall.Signal{syscall.SIGTERM}},
+		// Nor a program that floods its output: reading what is left in the pipe
+		// can then outlast the grace.
+		{"it ends on SIGTERM", []string{"cat"}, []syscall.Signal{syscall.SIGTERM}},
 		{
 			"it ignores SIGTERM",
 			[]string{"/bin/sh", "-c", `trap '' TERM; ` + printGroup + `sleep 60`},
@@ -129,9 +131,17 @@ func TestStoppedGroupIsSignaledOnce(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			stdin, w, err := os.Pipe()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer w.Close() // open until the end, so cat waits for more
+			if _, err := w.WriteString("a line\n"); err != nil {
+				t.Fatal(err)
+			}
 			var sent []syscall.Signal
 			c := command{
-				argv: tc.argv, grace: blockGrace, stopRest: true,
+				argv: tc.argv, stdin: stdin, grace: blockGrace, stopRest: true,
 				kill: func(pid int, sig syscall.Signal) error {
 					if sig != 0 {
 						sent = append(sent, sig)
