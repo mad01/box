@@ -1,5 +1,7 @@
 # box
 
+![box: JSON Lines in, cards out, in any terminal pane. A pixel art penguin in a space helmet waves from a cardboard box.](docs/banner.png)
+
 A terminal UI that shows JSON Lines from stdin as cards. Pipe any producer
 into it and it draws the cards in whatever pane it runs in.
 
