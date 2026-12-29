@@ -1,0 +1,10 @@
+# Binaries
+/box
+/dist/
+*.test
+*.out
+
+# Local files
+go.work
+.DS_Store
+.claude/settings.local.json

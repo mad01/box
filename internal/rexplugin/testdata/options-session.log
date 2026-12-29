@@ -1,0 +1,94 @@
+
+### SERVER->PLUGIN 499 bytes
+{"type":"hello","api_revision":64,"rex_version":"1.1.0-preview.2","name":"opts","state_dir":"/tmp/rexopt/state/servers/11ffac4233a7505b5b3053e612b68170dc9289a175904fb431788e1410f6e872/plugins/state/opts","scratch_dir":"/tmp/rexopt/state/servers/11ffac4233a7505b5b3053e612b68170dc9289a175904fb431788e1410f6e872/plugins/run/52246/scratch/opts","host_id":"d02b2b27-f746-46f5-b801-393ce1cb4465","data_endpoint":"/Users/example-rex-user-01/Library/Application Support/rex/plugins/11ffac42/52246/0.sock"}
+
+### PLUGIN->SERVER 463 bytes
+{"type":"welcome","api_revision":64,"version":"v0.0.0-20261221201302-be7e4dfeaaa3","creators":[{"name":"com.mad01.probe","title":"Probe","description":"A block with options","flavors":[{"name":"opts","title":"Probe","description":"A block with options","options_schema":{"type":"object","properties":{"card_style":{"type":"string"},"rank":{"type":"boolean"}},"additionalProperties":false},"ui":["terminal"]}],"api":{"methods":{"boom":{"description":"Fail."}}}}]}
+
+### SERVER->PLUGIN 421 bytes
+{"type":"block.create","id":1,"timeout_ms":30000,"session_id":"session:01a2a497-73f5-73eb-9d6e-2fbc6ac75241","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","creator":"com.mad01.probe","flavor":"opts","options":{"card_style":"line","rank":true},"caller":{"client_id":"client:01a2a497-741a-7abc-81f5-2daa1fcc2f76","principal":{"kind":"peer","transport":"unix","display":"uid 501","uid":501,"gid":20,"pid":52375}}}
+
+### PLUGIN->SERVER 24 bytes
+{"type":"reply","id":1}
+
+### SERVER->PLUGIN 251 bytes
+{"type":"block.event","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":1,"event":{"type":"session_attached","payload":{"session_id":"session:01a2a497-73f5-73eb-9d6e-2fbc6ac75241","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5"}}}
+
+### SERVER->PLUGIN 260 bytes
+{"type":"block.event","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":2,"event":{"type":"owner_changed","payload":{"block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","owner":"client:01a2a497-741a-7abc-81f5-2daa1fcc2f76","reason":"create"}}}
+
+### SERVER->PLUGIN 140 bytes
+{"type":"block.event","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":3,"event":{"type":"session_view_changed","payload":{}}}
+
+### PLUGIN->SERVER 79 bytes
+{"type":"ack","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":2}
+
+### PLUGIN->SERVER 79 bytes
+{"type":"ack","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":3}
+
+### SERVER->PLUGIN 140 bytes
+{"type":"block.event","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":4,"event":{"type":"session_view_changed","payload":{}}}
+
+### SERVER->PLUGIN 463 bytes
+{"type":"block.event","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":5,"event":{"type":"owner_changed","payload":{"block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","previous":"client:01a2a497-741a-7abc-81f5-2daa1fcc2f76","reason":"disconnect"}}}
+{"type":"block.event","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":6,"event":{"type":"client_disconnected","payload":{"client_id":"client:01a2a497-741a-7abc-81f5-2daa1fcc2f76"}}}
+
+### PLUGIN->SERVER 79 bytes
+{"type":"ack","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":4}
+
+### PLUGIN->SERVER 79 bytes
+{"type":"ack","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":6}
+
+### SERVER->PLUGIN 193 bytes
+{"type":"block.event","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":7,"event":{"type":"client_connected","payload":{"client_id":"client:01a2a497-742c-7408-ac05-2bffe8662992"}}}
+
+### PLUGIN->SERVER 79 bytes
+{"type":"ack","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":7}
+
+### SERVER->PLUGIN 398 bytes
+{"type":"block.create","id":2,"timeout_ms":30000,"session_id":"session:01a2a497-73f5-73eb-9d6e-2fbc6ac75241","block_id":"block:01a2a497-742c-7db2-a633-155cdaeed740","creator":"com.mad01.probe","flavor":"opts","options":{"nope":1},"caller":{"client_id":"client:01a2a497-742c-7408-ac05-2bffe8662992","principal":{"kind":"peer","transport":"unix","display":"uid 501","uid":501,"gid":20,"pid":52378}}}
+
+### PLUGIN->SERVER 139 bytes
+{"type":"reply","id":2,"error":{"code":"invalid_input","message":"options: validating root: unexpected additional properties [\"nope\"]"}}
+
+### SERVER->PLUGIN 196 bytes
+{"type":"block.event","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":8,"event":{"type":"client_disconnected","payload":{"client_id":"client:01a2a497-742c-7408-ac05-2bffe8662992"}}}
+
+### PLUGIN->SERVER 79 bytes
+{"type":"ack","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":8}
+
+### SERVER->PLUGIN 193 bytes
+{"type":"block.event","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":9,"event":{"type":"client_connected","payload":{"client_id":"client:01a2a497-7439-74a7-91c7-2edda4e888a0"}}}
+
+### PLUGIN->SERVER 79 bytes
+{"type":"ack","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":9}
+
+### SERVER->PLUGIN 389 bytes
+{"type":"block.create","id":3,"timeout_ms":30000,"session_id":"session:01a2a497-73f5-73eb-9d6e-2fbc6ac75241","block_id":"block:01a2a497-743a-72f1-99e9-fb6de091c2cc","creator":"com.mad01.probe","flavor":"opts","options":5,"caller":{"client_id":"client:01a2a497-7439-74a7-91c7-2edda4e888a0","principal":{"kind":"peer","transport":"unix","display":"uid 501","uid":501,"gid":20,"pid":52383}}}
+
+### PLUGIN->SERVER 95 bytes
+{"type":"reply","id":3,"error":{"code":"invalid_input","message":"options must be an object"}}
+
+### SERVER->PLUGIN 197 bytes
+{"type":"block.event","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":10,"event":{"type":"client_disconnected","payload":{"client_id":"client:01a2a497-7439-74a7-91c7-2edda4e888a0"}}}
+
+### PLUGIN->SERVER 80 bytes
+{"type":"ack","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":10}
+
+### SERVER->PLUGIN 552 bytes
+{"type":"block.event","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":11,"event":{"type":"block_event","payload":{"block_id":"block:01a2a497-73f5-787e-a475-97b97ef40d2e","creator_name":"com.superlogical.terminal","name":"process_changed","payload":{"generation":2,"foreground":{"pid":52385,"user_id":501,"user":"example-rex-user-01","name":"zsh","path":"/bin/zsh","invoked_path":"/bin/zsh","argv0":"-zsh","cwd":"/Users/example-rex-user-01"},"ancestors":[{"pid":52372,"user_id":0,"user":"root","name":"login","path":"/usr/bin/login"}]}}}}
+
+### PLUGIN->SERVER 80 bytes
+{"type":"ack","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":11}
+
+### SERVER->PLUGIN 258 bytes
+{"type":"block.snapshot","id":4,"timeout_ms":10000,"block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","dir":"/tmp/rexopt/state/servers/11ffac4233a7505b5b3053e612b68170dc9289a175904fb431788e1410f6e872/plugins/run/52246/scratch/opts/snapshot-2113425346"}
+
+### PLUGIN->SERVER 24 bytes
+{"type":"reply","id":4}
+
+### SERVER->PLUGIN 36 bytes
+{"type":"shutdown","grace_ms":5000}
+
+### PLUGIN->SERVER 35 bytes
+{"type":"bye","reason":"shutdown"}

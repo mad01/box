@@ -1,0 +1,23 @@
+# box
+
+> box shows JSON Lines as cards in a terminal: a list to pick from, a log to follow, a board of two panels, or a flow of stages. It also runs as a block plugin of the Rex terminal multiplexer, so a script can add its own list to Rex.
+
+box is one Go module, `github.com/mad01/box`, under the MIT license. It builds for macOS and Linux. The Rex blocks need a Rex version with block plugins, seen on 1.1.0-preview.2. The CLI prints its agent-facing docs with `box docs`.
+
+## Docs
+
+- [README](README.md): what box does, how to install it and how to add it to Rex
+- [Operating](operating.md): the card protocol, every mode, the Rex blocks and the failure modes
+- [Config](config.md): flags, environment variables and the Rex config file
+- [Why](why.md): the problem box solves
+- [Security](SECURITY.md): what counts as a security issue and how to report one
+- [Changelog](CHANGELOG.md): what changed in each release
+
+## Working on box
+
+- [Architecture](architecture.md): the parts of box and what each one owns
+- [Releasing](docs/releasing.md): how a release is cut, and how to verify a download with cosign
+- [Decision 0001](docs/adr/0001-box-sanitizes-drawn-text.md): control characters in drawn text become spaces
+- [Decision 0002](docs/adr/0002-box-span-links-are-http-only.md): links are http or https only
+- [Agent instructions](CLAUDE.md): the rules and gotchas for a coding agent that changes this repo
+- [ralph recipe](recipes/box/CLAUDE.md): how a machine installs box through a ralph recipe source

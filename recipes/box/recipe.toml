@@ -1,0 +1,14 @@
+[recipe]
+name = "box"
+description = "box: shows JSON Lines as cards, in a terminal or as Rex blocks"
+
+# Consumed as a remote recipe: a machine points at this repo with a
+# [[recipe_sources]] stanza named "box", and ralph keeps the checkout under
+# ~/.config/ralph/sources/box. Remote recipes cannot use a relative working_dir.
+[packages.box]
+source = "local"
+working_dir = "~/.config/ralph/sources/box"
+version_check = true
+build = ["make build"]
+install = ["make install"]
+install_paths = ["~/code/bin/box"]

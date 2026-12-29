@@ -1,0 +1,11 @@
+apiVersion: catalog.mad01/v1alpha1
+kind: Component
+metadata:
+  name: box
+  description: Terminal UI and Rex block plugin that shows JSON Lines as cards
+  tags: [go, cli, tui, rex]
+spec:
+  type: cli
+  lifecycle: experimental
+  owner: mad01
+  system: box

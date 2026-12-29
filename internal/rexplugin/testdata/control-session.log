@@ -1,0 +1,125 @@
+
+### SERVER->PLUGIN 503 bytes t=1798055760.725
+{"type":"hello","api_revision":64,"rex_version":"1.1.0-preview.2","name":"wire","state_dir":"/tmp/rexspike/state/servers/4727f0bb211736c0e85a2fef93c50370645c22c151bfe65cb55b77f092bae103/plugins/state/wire","scratch_dir":"/tmp/rexspike/state/servers/4727f0bb211736c0e85a2fef93c50370645c22c151bfe65cb55b77f092bae103/plugins/run/54766/scratch/wire","host_id":"bd4945d9-780e-4b3a-b952-21d64ea77e04","data_endpoint":"/Users/example-rex-user-01/Library/Application Support/rex/plugins/4727f0bb/54766/1.sock"}
+
+### PLUGIN->SERVER 594 bytes t=1798055760.740
+{"type":"welcome","api_revision":64,"version":"v0.0.0-20261221201302-be7e4dfeaaa3","creators":[{"name":"com.mad01.spike","title":"Spike","description":"A spike card list","flavors":[{"name":"hello","title":"Spike","description":"A spike card list","ui":["terminal"]}],"api":{"events":{"picked":{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}},"methods":{"push":{"description":"Add a card.","input_schema":{"type":"object","properties":{"id":{"type":"string"},"text":{"type":"string"}},"required":["id"],"additionalProperties":false}}}}}]}
+
+### SERVER->PLUGIN 378 bytes t=1798055772.739
+{"type":"block.create","id":1,"timeout_ms":30000,"session_id":"session:01a2a477-13df-7e5a-801a-77ccf5c67c3c","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","creator":"com.mad01.spike","flavor":"hello","caller":{"client_id":"client:01a2a479-c242-7239-916e-ab6fe9ac33db","principal":{"kind":"peer","transport":"unix","display":"uid 501","uid":501,"gid":20,"pid":67832}}}
+
+### PLUGIN->SERVER 24 bytes t=1798055772.739
+{"type":"reply","id":1}
+
+### SERVER->PLUGIN 251 bytes t=1798055772.741
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":1,"event":{"type":"session_attached","payload":{"session_id":"session:01a2a477-13df-7e5a-801a-77ccf5c67c3c","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e"}}}
+
+### SERVER->PLUGIN 400 bytes t=1798055772.741
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":2,"event":{"type":"owner_changed","payload":{"block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","owner":"client:01a2a479-c242-7239-916e-ab6fe9ac33db","reason":"create"}}}
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":3,"event":{"type":"session_view_changed","payload":{}}}
+
+### PLUGIN->SERVER 79 bytes t=1798055772.741
+{"type":"ack","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":3}
+
+### SERVER->PLUGIN 603 bytes t=1798055772.741
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":4,"event":{"type":"session_view_changed","payload":{}}}
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":5,"event":{"type":"owner_changed","payload":{"block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","previous":"client:01a2a479-c242-7239-916e-ab6fe9ac33db","reason":"disconnect"}}}
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":6,"event":{"type":"client_disconnected","payload":{"client_id":"client:01a2a479-c242-7239-916e-ab6fe9ac33db"}}}
+
+### PLUGIN->SERVER 79 bytes t=1798055772.741
+{"type":"ack","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":6}
+
+### SERVER->PLUGIN 193 bytes t=1798055772.753
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":7,"event":{"type":"client_connected","payload":{"client_id":"client:01a2a479-c250-788f-ac38-fe5458cc0a9d"}}}
+
+### PLUGIN->SERVER 79 bytes t=1798055772.753
+{"type":"ack","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":7}
+
+### SERVER->PLUGIN 312 bytes t=1798055772.756
+{"type":"block.call","id":2,"block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","method":"push","args":{"id":"pr-1","text":"fix the thing"},"caller":{"client_id":"client:01a2a479-c250-788f-ac38-fe5458cc0a9d","principal":{"kind":"peer","transport":"unix","display":"uid 501","uid":501,"gid":20,"pid":67834}}}
+
+### PLUGIN->SERVER 45 bytes t=1798055772.756
+{"type":"reply","id":2,"result":{"count":1}}
+
+### SERVER->PLUGIN 196 bytes t=1798055772.756
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":8,"event":{"type":"client_disconnected","payload":{"client_id":"client:01a2a479-c250-788f-ac38-fe5458cc0a9d"}}}
+
+### PLUGIN->SERVER 79 bytes t=1798055772.756
+{"type":"ack","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":8}
+
+### SERVER->PLUGIN 193 bytes t=1798055772.766
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":9,"event":{"type":"client_connected","payload":{"client_id":"client:01a2a479-c25d-74ed-92ff-fbfc8dc93255"}}}
+
+### PLUGIN->SERVER 79 bytes t=1798055772.766
+{"type":"ack","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":9}
+
+### SERVER->PLUGIN 269 bytes t=1798055772.768
+{"type":"terminal.open","id":3,"timeout_ms":5000,"block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","stream_id":2,"token":"AAAAAAAAAAAAAAAAAAAAAA","size":{"columns":80,"rows":24,"cell_width":8,"cell_height":16},"env":["TERM=xterm-256color","COLORTERM=truecolor"]}
+
+### PLUGIN->SERVER 24 bytes t=1798055772.768
+{"type":"reply","id":3}
+
+### SERVER->PLUGIN 197 bytes t=1798055772.768
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":10,"event":{"type":"client_disconnected","payload":{"client_id":"client:01a2a479-c25d-74ed-92ff-fbfc8dc93255"}}}
+
+### PLUGIN->SERVER 80 bytes t=1798055772.768
+{"type":"ack","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":10}
+
+### SERVER->PLUGIN 277 bytes t=1798055772.768
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":11,"event":{"type":"block_event","payload":{"block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","creator_name":"com.mad01.spike","name":"title_changed","payload":{"title":"spike cards"}}}}
+
+### PLUGIN->SERVER 80 bytes t=1798055772.768
+{"type":"ack","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":11}
+
+### PLUGIN->SERVER 166 bytes t=1798055772.768
+{"type":"block.action","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":1,"action":{"type":"event","payload":{"name":"picked","payload":{"id":"pr-1"}}}}
+
+### SERVER->PLUGIN 79 bytes t=1798055772.768
+{"type":"ack","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":1}
+
+### SERVER->PLUGIN 260 bytes t=1798055772.769
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":12,"event":{"type":"block_event","payload":{"block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","creator_name":"com.mad01.spike","name":"picked","payload":{"id":"pr-1"}}}}
+
+### PLUGIN->SERVER 80 bytes t=1798055772.769
+{"type":"ack","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":12}
+
+### SERVER->PLUGIN 194 bytes t=1798055773.312
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":13,"event":{"type":"client_connected","payload":{"client_id":"client:01a2a479-c47f-77b6-b366-bd3df1dbc675"}}}
+
+### PLUGIN->SERVER 80 bytes t=1798055773.313
+{"type":"ack","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":13}
+
+### SERVER->PLUGIN 197 bytes t=1798055773.319
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":14,"event":{"type":"client_disconnected","payload":{"client_id":"client:01a2a479-c47f-77b6-b366-bd3df1dbc675"}}}
+
+### PLUGIN->SERVER 80 bytes t=1798055773.319
+{"type":"ack","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":14}
+
+### SERVER->PLUGIN 194 bytes t=1798055773.335
+{"type":"block.event","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":15,"event":{"type":"client_connected","payload":{"client_id":"client:01a2a479-c496-75a1-b8f1-192095443734"}}}
+
+### PLUGIN->SERVER 80 bytes t=1798055773.335
+{"type":"ack","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","seq":15}
+
+### SERVER->PLUGIN 213 bytes t=1798055773.335
+{"type":"data.cancel","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","stream_id":2,"cause":"other"}
+{"type":"block.close","id":4,"timeout_ms":3000,"block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e"}
+
+### PLUGIN->SERVER 157 bytes t=1798055773.335
+{"type":"data.closed","block_id":"block:01a2a479-c242-7bb6-9824-24ddc1eeac3e","stream_id":2,"code":7,"count":241,"message":"EOF","terminal_result":"failed"}
+
+### PLUGIN->SERVER 24 bytes t=1798055773.335
+{"type":"reply","id":4}
+
+### SERVER->PLUGIN 42 bytes t=1798055775.741
+{"type":"ping","id":5,"timeout_ms":10000}
+
+### PLUGIN->SERVER 24 bytes t=1798055775.741
+{"type":"reply","id":5}
+
+### SERVER->PLUGIN 56 bytes t=1798055782.467
+{"type":"stopping"}
+{"type":"shutdown","grace_ms":1000}
+
+### PLUGIN->SERVER 35 bytes t=1798055782.467
+{"type":"bye","reason":"shutdown"}

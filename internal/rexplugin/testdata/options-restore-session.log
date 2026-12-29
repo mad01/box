@@ -1,0 +1,30 @@
+
+### SERVER->PLUGIN 499 bytes
+{"type":"hello","api_revision":64,"rex_version":"1.1.0-preview.2","name":"opts","state_dir":"/tmp/rexopt/state/servers/11ffac4233a7505b5b3053e612b68170dc9289a175904fb431788e1410f6e872/plugins/state/opts","scratch_dir":"/tmp/rexopt/state/servers/11ffac4233a7505b5b3053e612b68170dc9289a175904fb431788e1410f6e872/plugins/run/52246/scratch/opts","host_id":"d02b2b27-f746-46f5-b801-393ce1cb4465","data_endpoint":"/Users/example-rex-user-01/Library/Application Support/rex/plugins/11ffac42/52246/0.sock"}
+
+### PLUGIN->SERVER 463 bytes
+{"type":"welcome","api_revision":64,"version":"v0.0.0-20261221201302-be7e4dfeaaa3","creators":[{"name":"com.mad01.probe","title":"Probe","description":"A block with options","flavors":[{"name":"opts","title":"Probe","description":"A block with options","options_schema":{"type":"object","properties":{"card_style":{"type":"string"},"rank":{"type":"boolean"}},"additionalProperties":false},"ui":["terminal"]}],"api":{"methods":{"boom":{"description":"Fail."}}}}]}
+
+### SERVER->PLUGIN 404 bytes
+{"type":"block.restore","id":1,"timeout_ms":30000,"session_id":"session:01a2a497-73f5-73eb-9d6e-2fbc6ac75241","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","creator":"com.mad01.probe","flavor":"opts","options":{"card_style":"line","rank":true},"dir":"/tmp/rexopt/state/servers/11ffac4233a7505b5b3053e612b68170dc9289a175904fb431788e1410f6e872/plugins/run/52246/scratch/opts/restore-4071891211"}
+
+### PLUGIN->SERVER 24 bytes
+{"type":"reply","id":1}
+
+### SERVER->PLUGIN 251 bytes
+{"type":"block.event","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":1,"event":{"type":"session_attached","payload":{"session_id":"session:01a2a497-73f5-73eb-9d6e-2fbc6ac75241","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5"}}}
+
+### SERVER->PLUGIN 140 bytes
+{"type":"block.event","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":2,"event":{"type":"session_view_changed","payload":{}}}
+
+### PLUGIN->SERVER 79 bytes
+{"type":"ack","block_id":"block:01a2a497-741b-7ea7-aba3-41c815ae2aa5","seq":2}
+
+### SERVER->PLUGIN 20 bytes
+{"type":"stopping"}
+
+### SERVER->PLUGIN 36 bytes
+{"type":"shutdown","grace_ms":1000}
+
+### PLUGIN->SERVER 35 bytes
+{"type":"bye","reason":"shutdown"}
