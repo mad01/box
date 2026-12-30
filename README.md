@@ -5,7 +5,7 @@
 A terminal UI that shows JSON Lines from stdin as cards. Pipe any producer
 into it and it draws the cards in whatever pane it runs in.
 
-![Eight scenes drawn by box: parcels moving between lanes, a wall of services, a kitchen with large cards, an incident board, a dashboard page, flights, a song queue with a chat, and pull requests with badges.](docs/demo.gif)
+![Six scenes drawn by box: a wall of services, an incident board, a dashboard page, flights moving between lanes, a song queue with a chat, and pull requests with badges.](docs/demo.gif)
 
 The [examples](examples/README.md) have the script behind each scene.
 
