@@ -14,3 +14,12 @@ row "Needs your review" "web#31" "Show the cart total in the header" "running" y
 row "Needs your review" "worker#7" "Drop the old queue client" "1 failed" red "1 d"
 row "Yours" "api#14" "Log the order key with each payment" "approved" green "20 min"
 row "Yours" "web#29" "Load the font from our own server" "changes asked" magenta "3 d"
+# The same ids again: a check starts over and passes, and a review is done.
+pause=${PAUSE:-1.4}
+sleep "$pause"
+row "Needs your review" "worker#7" "Drop the old queue client" "running" yellow "1 d"
+sleep "$pause"
+row "Needs your review" "web#31" "Show the cart total in the header" "checks passed" green "5 h"
+row "Yours" "api#14" "Log the order key with each payment" "merged" magenta "now"
+sleep "$pause"
+row "Needs your review" "worker#7" "Drop the old queue client" "checks passed" green "1 d"

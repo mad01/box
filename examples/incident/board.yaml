@@ -1,0 +1,17 @@
+title: incident
+layout:
+  rows: [alerts, log]
+  first: 45%
+panels:
+  alerts:
+    title: ALERTS
+    show: list
+    style: {card: none, border: rounded}
+    input:
+      stream: [./alerts.sh]
+  log:
+    title: LOG
+    show: feed
+    style: {border: rounded}
+    input:
+      stream: [./log.sh]

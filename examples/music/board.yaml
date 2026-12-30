@@ -1,0 +1,17 @@
+title: party
+layout:
+  columns: [queue, chat]
+  first: 60%
+panels:
+  queue:
+    title: UP NEXT
+    show: list
+    style: {card: box, border: none, newest: top}
+    input:
+      stream: [./queue.sh]
+  chat:
+    title: CHAT
+    show: feed
+    style: {card: space, border: line, newest: top, wrap-last: true}
+    input:
+      stream: [./chat.sh]
