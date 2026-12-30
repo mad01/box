@@ -1,5 +1,10 @@
 # box
 
+> [!WARNING]
+> **box is experimental.** It is tied to how block plugins work in the Rex
+> preview, and that can change at any time. Breaking changes in box are likely,
+> so pin a version if you depend on it.
+
 ![box: JSON Lines in, cards out, in any terminal pane. A pixel art penguin in a space helmet waves from a cardboard box.](docs/banner.png)
 
 A terminal UI that shows JSON Lines from stdin as cards. Pipe any producer
