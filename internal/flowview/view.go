@@ -53,16 +53,15 @@ type note struct {
 
 // sprite is a card on the screen.
 type sprite struct {
-	image    int
-	card     protocol.FlowCard
-	width    float64
-	at       point // where it is
-	from, to point
-	start    time.Time
-	moving   bool
-	drawn    image.Image // with nothing faded
-	fade     fade
-	leaving  bool // it goes when it has faded out
+	image   int
+	card    protocol.FlowCard
+	width   float64
+	at      point // where it is
+	slide   slide // how it gets to its place, or got there
+	moving  bool
+	drawn   image.Image // with nothing faded
+	fade    fade
+	leaving bool // it goes when it has faded out
 }
 
 // fade is the way of a card from one opacity to another, 0 to 1.
@@ -157,7 +156,7 @@ func (v *View) settle(now time.Time) error {
 	}
 	for at, s := range v.cards {
 		if !wanted[at] && !s.leaving {
-			s.to, s.moving, s.leaving = s.at, false, true
+			s.slide, s.moving, s.leaving = slide{from: s.at, to: s.at}, false, true
 			s.fade.turn(0, now)
 		}
 	}
@@ -231,7 +230,7 @@ func (v *View) put(p placed, now time.Time) error {
 	at := placeOf(p.card)
 	s, known := v.cards[at]
 	if !known {
-		s = &sprite{image: v.nextID, at: p.at, to: p.at, fade: arrival(now)}
+		s = &sprite{image: v.nextID, at: p.at, slide: slide{from: p.at, to: p.at}, fade: arrival(now)}
 		v.nextID++
 		v.cards[at] = s
 	}
@@ -247,8 +246,8 @@ func (v *View) put(p placed, now time.Time) error {
 		s.fade.turn(1, now)
 		s.leaving = false
 	}
-	if s.to != p.at {
-		s.from, s.to, s.start, s.moving = s.at, p.at, now, true
+	if s.slide.to != p.at {
+		s.slide, s.moving = s.slide.turn(p.at, now), true
 	}
 	return nil
 }
@@ -303,14 +302,11 @@ func (v *View) Step(now time.Time) error {
 		if !s.moving {
 			continue
 		}
-		done, layer := progress(s.start, now, moveTime), layerMoving
-		if done == 1 {
+		layer := layerMoving
+		if now.Sub(s.slide.start) >= moveTime {
 			s.moving, layer = false, layerCard
 		}
-		s.at = point{
-			x: s.from.x + (s.to.x-s.from.x)*done,
-			y: s.from.y + (s.to.y-s.from.y)*done,
-		}
+		s.at, _ = s.slide.at(now)
 		v.Screen.Place(s.image, 1, s.at.x, s.at.y, layer)
 	}
 	return nil
