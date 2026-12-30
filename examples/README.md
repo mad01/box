@@ -23,7 +23,7 @@ The flow, services, pictures and page examples draw images in a terminal with
 the kitty graphics protocol, such as Rex, kitty or Ghostty. Other terminals show
 them as text.
 
-`./reel.sh` plays the ones that need no keys, one after the other. The GIF in
+`./reel.sh` plays six of the ones that need no keys, one after the other. The GIF in
 the main README is a recording of it, in a pane of about 83 by 19 cells.
 
 ## flow
