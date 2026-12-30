@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/mad01/box/compare/v0.1.1...v0.1.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **flow:** keep a card's speed when its place changes ([#8](https://github.com/mad01/box/issues/8)) ([8dafdbe](https://github.com/mad01/box/commit/8dafdbe1a23f891a828df5fde3fb49abaa15c087))
+
 ## [0.1.1](https://github.com/mad01/box/compare/v0.1.0...v0.1.1) (2026-12-29)
 
 
