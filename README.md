@@ -5,6 +5,11 @@
 A terminal UI that shows JSON Lines from stdin as cards. Pipe any producer
 into it and it draws the cards in whatever pane it runs in.
 
+![box flow draws four processes in turn: pull requests, orders, coding agents and a data job. Cards slide from stage to stage.](docs/demo.gif)
+
+[More examples](examples/README.md): a picker, a live log, a board and a page,
+each with the script that feeds it.
+
 - `box list` is a picker. Type to filter, Space to mark, Enter to act on
   the marked cards. A card can also offer letter keys, such as `x` to
   ignore a pull request, that act on the marked cards.
@@ -210,6 +215,7 @@ there first, then update the reference in `operating.md`. See
 
 ## Docs
 
+- [examples](examples/README.md): what each mode looks like, with scripts to run
 - [architecture](architecture.md): internal structure and data flow
 - [operating](operating.md): the protocol reference, both modes, failure
   modes and first moves (printed by `box docs`)

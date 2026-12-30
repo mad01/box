@@ -1,0 +1,24 @@
+title: reviews
+layout:
+  columns: [needs, detail]
+  first: 42%
+panels:
+  needs:
+    title: NEEDS REVIEW
+    show: list
+    style: {card: space, border: rounded}
+    input:
+      run: [./reviews.sh]
+  detail:
+    show: text
+    title: PR
+    style: {border: rounded}
+    input: {cursor: needs}
+    views:
+      - title: SUMMARY
+        run: [./summary.sh, "{id}"]
+        style: {syntax: spans}
+      - title: DIFF
+        key: d
+        run: [./diff.sh, "{id}"]
+        style: {syntax: diff}

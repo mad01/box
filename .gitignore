@@ -4,6 +4,9 @@
 *.test
 *.out
 
+# What the list example writes
+/examples/list/picked.jsonl
+
 # Local files
 go.work
 .DS_Store
