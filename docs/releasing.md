@@ -46,7 +46,7 @@ Each release carries:
 - `checksums.txt.bundle`: a cosign keyless signature over `checksums.txt`,
   signed with the workflow's GitHub OpenID Connect (OIDC) identity.
 
-The build sets the four `github.com/mad01/thismoon/buildinfo` variables the Makefile sets,
+The build sets the four `github.com/mad01/moon-kit/buildinfo` variables the Makefile sets,
 with release values:
 
 | Variable | Release build |

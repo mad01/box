@@ -76,7 +76,7 @@ box/
     match/           smart-case subsequence filter and scope prefixes
     order/           the --newest end (bottom or top) both modes take
     render/          spans to styled, width-cut terminal text
-  go.mod, Makefile   module github.com/mad01/box (own go.mod; shared thismoon packages as a dependency)
+  go.mod, Makefile   module github.com/mad01/box (own go.mod; shared moon-kit packages as a dependency)
   rexlua/            box.lua, the file a Rex user loads; `box rex install` writes it
 ```
 
@@ -239,7 +239,7 @@ one.
   its output discarded, and box does not wait for it.
 - **Version probe convention.** `box version -o json` returns the shared
   four-key build metadata object (`version`, `commit`, `tag`,
-  `build_time`) from `github.com/mad01/thismoon/buildinfo`; plain
+  `build_time`) from `github.com/mad01/moon-kit/buildinfo`; plain
   `box version` stays a bare token that a script can read. box has no
   serve process, so there is no `/version` endpoint.
 - **Runtime debugging lives in `operating.md`.** Keep failure modes there,

@@ -37,8 +37,8 @@ github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
 github.com/lucasb-eyer/go-colorful v1.5.0 h1:sMisPWYMqx44KOS7A8m6jWeQhQ5utSHdfif04hL5FKQ=
 github.com/lucasb-eyer/go-colorful v1.5.0/go.mod h1:R4dSotOR9KMtayYi1e77YzuveK+i7ruzyGqttikkLy0=
-github.com/mad01/thismoon v0.1.0 h1:+vO5IYnkyonXLcQuq7bWt44EEPQNnVzVqGYqytQ8tTQ=
-github.com/mad01/thismoon v0.1.0/go.mod h1:6I2oHaULVCrepssrg4UNRyUb2CyduBMYHiF7hcZKaJc=
+github.com/mad01/moon-kit v0.1.0 h1:2Vl2b+zJ21d7qxnaoPEXNW9+0NuqV2tyiSnu2Eh//PA=
+github.com/mad01/moon-kit v0.1.0/go.mod h1:x69WCuVfX5n9gnst0OyeSFU37VxJ4Okwa1vCQQnG0SU=
 github.com/mattn/go-runewidth v0.0.34 h1:/ycPEArDBhLjLY+ftw9LkAbJXvsBNDvDxKDDDHE6mOk=
 github.com/mattn/go-runewidth v0.0.34/go.mod h1:3qAiGCV4Koz/yuveO58qUefmUTRm8r0IGEXZ9jeHp/8=
 github.com/muesli/cancelreader v0.2.2 h1:3I4Kt4BQjOR54NavqnDogx/MIoWBFa0StPA8ELUXHmA=
