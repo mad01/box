@@ -15,7 +15,7 @@ import (
 	"github.com/mad01/box/internal/pixel"
 	"github.com/mad01/box/internal/rexplugin"
 	"github.com/mad01/box/internal/source"
-	"github.com/mad01/thismoon/buildinfo"
+	"github.com/mad01/moon-kit/buildinfo"
 )
 
 func pluginCmd() *cobra.Command {

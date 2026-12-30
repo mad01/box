@@ -11,7 +11,7 @@ import (
 	"github.com/charmbracelet/colorprofile"
 
 	"github.com/mad01/box"
-	"github.com/mad01/thismoon/kit/doctor"
+	"github.com/mad01/moon-kit/doctor"
 )
 
 // fakeTTY is an opened terminal that records whether it was closed.

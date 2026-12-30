@@ -133,7 +133,7 @@ CLI: `list [--out FILE] [--card-style STYLE] [--newest END]
 [--newest END] [--wrap-last] [--clock FORM]`,
 `rex install`, `rex lua`, `plugin`, `docs`, `doctor`, and `version` (bare token, or the shared four-key build
 metadata object with `-o json`) via the shared
-`github.com/mad01/thismoon/buildinfo` package.
+`github.com/mad01/moon-kit/buildinfo` package.
 
 Input: the JSON Lines protocol on stdin, with six message types
 (`header`, `card`, `remove`, `snapshot`, `clear`, `flow`). The full reference is

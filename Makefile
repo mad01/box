@@ -2,9 +2,9 @@ BIN      ?= box
 PREFIX   ?= $(HOME)/code/bin
 DEST     := $(PREFIX)/$(BIN)
 
-# Build metadata for github.com/mad01/thismoon/buildinfo, set at link time.
+# Build metadata for github.com/mad01/moon-kit/buildinfo, set at link time.
 # Every git command falls back to an empty value outside a checkout.
-BUILDINFO_PKG := github.com/mad01/thismoon/buildinfo
+BUILDINFO_PKG := github.com/mad01/moon-kit/buildinfo
 GIT_COMMIT    := $(shell git rev-parse --short HEAD 2>/dev/null || echo "dev")
 GIT_SHA       := $(shell git rev-parse HEAD 2>/dev/null)
 GIT_TAG       := $(shell git describe --tags --match 'v*' --abbrev=0 2>/dev/null)

@@ -9,8 +9,8 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/mad01/box"
-	"github.com/mad01/thismoon/buildinfo"
-	"github.com/mad01/thismoon/kit/agentdoc/agentcli"
+	"github.com/mad01/moon-kit/agentdoc/agentcli"
+	"github.com/mad01/moon-kit/buildinfo"
 )
 
 // ErrUsage marks a command called the wrong way, such as an unknown flag or
