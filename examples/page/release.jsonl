@@ -1,0 +1,5 @@
+{"lines":[[{"text":"Release v5.1.0","bold":true},{"text":"  api, ready to ship","color":"dim"}]]}
+{"lines":[[{"text":"RISK MEDIUM","color":"yellow","bold":true}],"A payment that times out is now sent again."],"edge":"#f1c26b","share":0.5}
+{"lines":[[{"text":"CHECKS PASSED","color":"green","bold":true}],"48 tests, 3 minutes. Nothing was skipped."],"edge":"#7bc47f","share":0.5}
+{"lines":[[{"text":"What changes","bold":true}],"- A payment gets at most 3 tries.","- Each try has the same order key, so nobody pays twice.","- A refused card is not sent again."],"box":true}
+{"lines":[[{"text":"Roll back","bold":true}],"Deploy v5.0.7 again. No data has to move."],"edge":"#7aa2f7"}
