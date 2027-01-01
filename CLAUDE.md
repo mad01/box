@@ -8,6 +8,7 @@ the pane it runs in. `box list` is a picker (filter, mark, act on Enter);
 ## Build, run, test by hand
 
 ```bash
+make check    # build, test and lint: the gate
 make build    # ./box (build metadata via ldflags, set in the Makefile)
 make install  # build + cp to ~/code/bin/box + codesign
 make test     # go test ./...
@@ -19,6 +20,9 @@ printf '%s\n' '{"type":"card","id":"a","lines":["hello"]}' | ./box list
 ./box doctor          # tty, TERM and color checks
 ./box docs            # the operating doc, rendered from operating.md
 ```
+
+A change is done when `make check` passes after the last edit. Report its
+last lines and its exit code.
 
 ## Module layout
 
