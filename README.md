@@ -5,7 +5,7 @@
 > preview, and that can change at any time. Breaking changes in box are likely,
 > so pin a version if you depend on it.
 
-![box: JSON Lines in, cards out, in any terminal pane. A pixel art penguin in a space helmet waves from a cardboard box.](docs/banner.png)
+![box: JSON Lines in, cards out, in any terminal pane. A hand-drawn style penguin in a space helmet stands on a box and holds up three cards.](docs/banner.png)
 
 A terminal UI that shows JSON Lines from stdin as cards. Pipe any producer
 into it and it draws the cards in whatever pane it runs in.
