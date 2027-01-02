@@ -21,3 +21,8 @@ linters:
     nolintlint:
       require-explanation: true
       require-specific: true
+# lint fails on a file gofumpt would change, which covers gofmt too. Line length
+# is left to make fmt: its golines pass is not checked here.
+formatters:
+  enable:
+    - gofumpt
