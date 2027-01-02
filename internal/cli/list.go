@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
+	"github.com/mad01/box/internal/host"
 	"github.com/mad01/box/internal/listview"
 	"github.com/mad01/box/internal/order"
 	"github.com/mad01/box/internal/pixel"
@@ -110,7 +111,7 @@ func runList(stdin io.Reader, outPath string, cfg listview.Config) error {
 		defer f.Close()
 		cfg.Emitter = listview.NewJSONEmitter(f)
 	}
-	if err := runTUI(stdin, listview.New(cfg)); err != nil {
+	if err := host.RunTUI(stdin, listview.New(cfg)); err != nil {
 		return fmt.Errorf("list: %w", err)
 	}
 	return nil

@@ -115,7 +115,7 @@ func newBoard(t *testing.T, layout, border string, width, height int) (*Model, *
 // feed sends lines to panel i through input.Read, as its input would.
 func feed(m *Model, i int, lines ...string) {
 	input.Read(strings.NewReader(strings.Join(lines, "\n")), func(msg tea.Msg) {
-		m.Update(PanelMsg{Panel: i, Msg: msg})
+		m.Update(input.PanelMsg{Panel: i, Msg: msg})
 	})
 }
 
@@ -521,7 +521,7 @@ func TestTheTextPanelFollowsTheListCursor(t *testing.T) {
 
 func TestTheTextPanelShowsTheOutputItIsSent(t *testing.T) {
 	m, _ := newTextBoard(t)
-	m.Update(PanelMsg{Panel: 1, Msg: input.TextMsg{Text: "line one\nline two"}})
+	m.Update(input.PanelMsg{Panel: 1, Msg: input.TextMsg{Text: "line one\nline two"}})
 	if got := strings.Join(screen(m), "\n"); !strings.Contains(got, "line one") ||
 		!strings.Contains(got, "line two") {
 		t.Errorf("screen = %q, want the text in the text panel", got)
@@ -541,7 +541,7 @@ func TestTheTextPanelColorsADiff(t *testing.T) {
 	}
 	m := New(cfg, &fakeStarter{})
 	m.Update(tea.WindowSizeMsg{Width: 81, Height: 12})
-	m.Update(PanelMsg{Panel: 1, Msg: input.TextMsg{Text: "@@ -1 +1 @@\n+new"}})
+	m.Update(input.PanelMsg{Panel: 1, Msg: input.TextMsg{Text: "@@ -1 +1 @@\n+new"}})
 	want := render.Paint("+new", protocol.ColorGreen, false)
 	if got := m.View().Content; !strings.Contains(got, want) {
 		t.Errorf("screen = %q, want %q in it", got, want)
@@ -551,7 +551,7 @@ func TestTheTextPanelColorsADiff(t *testing.T) {
 func TestTheTextStartsOnTheRowOfTheFirstCard(t *testing.T) {
 	m, starter := newTextBoard(t)
 	feed(m, 0, card("a", "FIRSTCARD"))
-	m.Update(PanelMsg{Panel: 1, Msg: input.TextMsg{Text: "FIRSTTEXT", Run: starter.runs}})
+	m.Update(input.PanelMsg{Panel: 1, Msg: input.TextMsg{Text: "FIRSTTEXT", Run: starter.runs}})
 	cardRow, textRow := -1, -2
 	for y, row := range screen(m) {
 		if strings.Contains(row, "FIRSTCARD") {

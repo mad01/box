@@ -17,6 +17,15 @@ const (
 	lineHeight = 1.2
 )
 
+// ClampTextSize returns percent as a TextSize, or the nearest one there is. Zero
+// stays the usual size.
+func ClampTextSize(percent int) TextSize {
+	if percent == 0 {
+		return 0
+	}
+	return TextSize(min(max(percent, minTextSize), maxTextSize))
+}
+
 // In returns the size of the text in pixels, on a terminal with cells like cell.
 func (t TextSize) In(cell Cell) float64 {
 	return cell.H / lineHeight * float64(t.percent()) / 100

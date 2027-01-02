@@ -11,6 +11,7 @@ import (
 
 	"github.com/mad01/box/internal/feedstore"
 	"github.com/mad01/box/internal/feedview"
+	"github.com/mad01/box/internal/host"
 	"github.com/mad01/box/internal/render"
 )
 
@@ -89,7 +90,7 @@ func runFeed(stdin io.Reader, cfg feedview.Config) error {
 		return err
 	}
 	model := feedview.New(cfg)
-	if err := runTUI(stdin, model); err != nil {
+	if err := host.RunTUI(stdin, model); err != nil {
 		return fmt.Errorf("feed: %w", err)
 	}
 	return nil

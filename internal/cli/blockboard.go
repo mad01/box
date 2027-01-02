@@ -10,6 +10,7 @@ import (
 
 	"github.com/mad01/box/internal/board"
 	"github.com/mad01/box/internal/boardconfig"
+	"github.com/mad01/box/internal/host"
 	"github.com/mad01/box/internal/input"
 	"github.com/mad01/box/internal/source"
 )
@@ -77,27 +78,27 @@ func boardSetup(events blockEvents) (blockOptions, func() (*cardBlock, error)) {
 			dir:       cfg.Dir,
 			emitter:   eventEmitter{events},
 		}
-		view := newSharedView(board.New(cfg, l))
+		view := host.NewSharedView(board.New(cfg, l))
 		return &cardBlock{
 			view:        view,
-			stop:        l.startBoard(cfg, view.receivePanel),
+			stop:        l.startBoard(cfg, func(msg tea.Msg) { receivePanel(view, msg) }),
 			opensPopups: true,
 		}, nil
 	}
 }
 
-// receivePanel gives a board a message for one of its panels. The commands of
-// the board send from goroutines of their own, where a panic would end every
+// receivePanel gives view, a board, a message for one of its panels. The
+// commands of the board send from goroutines of their own, where a panic would end every
 // block, so one shows as a failure of the panel instead.
-func (v *sharedView) receivePanel(msg tea.Msg) {
+func receivePanel(view *host.SharedView, msg tea.Msg) {
 	receive := func(msg tea.Msg) error {
 		return source.CatchPanic(func() error {
-			v.receive(msg)
+			view.Receive(msg)
 			return nil
 		})
 	}
 	err := receive(msg)
-	panel, ok := msg.(board.PanelMsg)
+	panel, ok := msg.(input.PanelMsg)
 	if !ok || err == nil {
 		return
 	}
@@ -105,5 +106,5 @@ func (v *sharedView) receivePanel(msg tea.Msg) {
 	if text, ok := panel.Msg.(input.TextMsg); ok {
 		failed = input.TextMsg{Err: err, Run: text.Run}
 	}
-	_ = receive(board.PanelMsg{Panel: panel.Panel, Msg: failed})
+	_ = receive(input.PanelMsg{Panel: panel.Panel, Msg: failed})
 }

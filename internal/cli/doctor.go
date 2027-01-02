@@ -12,6 +12,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/mad01/box"
+	"github.com/mad01/box/internal/host"
 	"github.com/mad01/moon-kit/agentdoc/agentcli"
 	"github.com/mad01/moon-kit/doctor"
 )
@@ -32,12 +33,12 @@ type terminal struct {
 	profile func(out io.Writer, environ []string) colorprofile.Profile
 }
 
-// systemTerminal returns the terminal the modes run on: ttyPath, the process
+// systemTerminal returns the terminal the modes run on: host.TTYPath, the process
 // environment, and the same detection the UI runs on its output.
 func systemTerminal() terminal {
 	return terminal{
 		open: func() (io.WriteCloser, error) {
-			return os.OpenFile(ttyPath, os.O_RDWR, 0)
+			return os.OpenFile(host.TTYPath, os.O_RDWR, 0)
 		},
 		environ: os.Environ(),
 		profile: colorprofile.Detect,
@@ -58,7 +59,7 @@ func (t terminal) checks() []doctor.Check {
 		termName = fmt.Sprintf("TERM (%s)", v)
 	}
 	return []doctor.Check{
-		{Name: "terminal (" + ttyPath + ")", Run: t.checkOpen},
+		{Name: "terminal (" + host.TTYPath + ")", Run: t.checkOpen},
 		{Name: termName, Run: t.checkTerm},
 		{Name: "colors", Run: t.checkColors},
 	}

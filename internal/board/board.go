@@ -9,8 +9,8 @@
 // Ctrl from either panel, and alone while the text panel has the focus. The
 // other panel keeps its letters, for its filter and its actions.
 //
-// The board does no I/O of its own. A panel's input arrives as a PanelMsg
-// that wraps what input.Read sends, so two inputs stay apart. Only the board
+// The board does no I/O of its own. A panel's input arrives as an
+// input.PanelMsg that wraps what input.Read sends, so two inputs stay apart. Only the board
 // ends the program: Ctrl+C interrupts, which the command reports as a
 // cancel, and with Config.EscQuits an Esc the focused panel has no use for
 // quits. A command a panel returns is dropped.
@@ -35,19 +35,11 @@ import (
 	"github.com/mad01/box/internal/boardconfig"
 	"github.com/mad01/box/internal/feedview"
 	"github.com/mad01/box/internal/frame"
+	"github.com/mad01/box/internal/input"
 	"github.com/mad01/box/internal/listview"
 	"github.com/mad01/box/internal/protocol"
 	"github.com/mad01/box/internal/render"
 )
-
-// PanelMsg carries a message for one panel: an input.LineMsg, an
-// input.FailMsg or an input.EndMsg from that panel's input, or an
-// input.TextMsg for a text panel. Panel indexes the board file's
-// layout, 0 or 1.
-type PanelMsg struct {
-	Panel int
-	Msg   tea.Msg
-}
 
 const (
 	// columnGap is the blank space between two panels side by side.
@@ -145,13 +137,13 @@ func (m *Model) newView(i int, p boardconfig.Panel) view {
 	})
 }
 
-// Init starts nothing: input arrives as PanelMsg through the program.
+// Init starts nothing: input arrives as input.PanelMsg through the program.
 func (m *Model) Init() tea.Cmd { return nil }
 
 // Update applies one message and returns the model, with tea.Interrupt on
 // Ctrl+C, tea.Quit on an Esc that quits, and else the command that opens the popups the message asked for.
 // A key or a paste goes to the panel with the focus, but the key of a view to
-// the text panel, a PanelMsg to its panel, and a mode report to both.
+// the text panel, an input.PanelMsg to its panel, and a mode report to both.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
@@ -179,7 +171,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case tea.PasteMsg:
 		m.send(m.focus, msg)
-	case PanelMsg:
+	case input.PanelMsg:
 		if msg.Panel >= 0 && msg.Panel < len(m.panels) {
 			m.send(msg.Panel, msg.Msg)
 		}

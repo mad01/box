@@ -15,7 +15,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/mad01/box/internal/board"
+	"github.com/mad01/box/internal/host"
 	"github.com/mad01/box/internal/input"
 	"github.com/mad01/box/internal/protocol"
 	"github.com/mad01/box/internal/render"
@@ -442,7 +442,7 @@ type panickyView struct {
 }
 
 func (v *panickyView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	panel := msg.(board.PanelMsg)
+	panel := msg.(input.PanelMsg)
 	switch msg := panel.Msg.(type) {
 	case input.LineMsg:
 		panic("bad card")
@@ -459,14 +459,14 @@ func TestBoardBlockOutlivesAPanic(t *testing.T) {
 	log.SetOutput(t.Output())
 	t.Cleanup(func() { log.SetOutput(os.Stderr) })
 	view := &panickyView{}
-	shared := newSharedView(view)
-	shared.receivePanel(board.PanelMsg{Panel: 0, Msg: input.LineMsg{}})
-	shared.receivePanel(board.PanelMsg{Panel: 1, Msg: input.TextMsg{Text: "x", Run: 7}})
+	shared := host.NewSharedView(view)
+	receivePanel(shared, input.PanelMsg{Panel: 0, Msg: input.LineMsg{}})
+	receivePanel(shared, input.PanelMsg{Panel: 1, Msg: input.TextMsg{Text: "x", Run: 7}})
 	if len(view.got) != 2 {
 		t.Fatalf("the board got %v, want a failure for each panel", view.got)
 	}
-	line, _ := view.got[0].(board.PanelMsg).Msg.(input.FailMsg)
-	text, _ := view.got[1].(board.PanelMsg).Msg.(input.TextMsg)
+	line, _ := view.got[0].(input.PanelMsg).Msg.(input.FailMsg)
+	text, _ := view.got[1].(input.PanelMsg).Msg.(input.TextMsg)
 	if line.Err == nil || line.Err.Error() != "panic: bad card" ||
 		text.Err == nil || text.Err.Error() != "panic: bad text" || text.Run != 7 {
 		t.Errorf("the board got %v, want the panic for each panel", view.got)

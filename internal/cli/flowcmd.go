@@ -10,9 +10,9 @@ import (
 	"syscall"
 
 	"github.com/spf13/cobra"
-	"golang.org/x/sys/unix"
 	"golang.org/x/term"
 
+	"github.com/mad01/box/internal/host"
 	"github.com/mad01/box/internal/input"
 	"github.com/mad01/box/internal/listview"
 	"github.com/mad01/box/internal/rexplugin"
@@ -46,7 +46,7 @@ func runFlow(ctx context.Context, stdin io.Reader, b *flowBlock) (err error) {
 	if err := checkPipe(stdin, "flow"); err != nil {
 		return err
 	}
-	tty, err := os.OpenFile(ttyPath, os.O_RDWR, 0)
+	tty, err := os.OpenFile(host.TTYPath, os.O_RDWR, 0)
 	if err != nil {
 		return fmt.Errorf("flow: open terminal: %w", err)
 	}
@@ -74,18 +74,12 @@ func runFlow(ctx context.Context, stdin io.Reader, b *flowBlock) (err error) {
 	return err
 }
 
-// ttySize returns the size of a terminal. The cells have no size where the
-// terminal does not say how many pixels it has.
+// ttySize returns the size of a terminal as one of a block has it.
 func ttySize(fd int) (rexplugin.Size, error) {
-	ws, err := unix.IoctlGetWinsize(fd, unix.TIOCGWINSZ)
-	if err != nil {
-		return rexplugin.Size{}, fmt.Errorf("read the size of the terminal: %w", err)
-	}
-	size := rexplugin.Size{Columns: int(ws.Col), Rows: int(ws.Row)}
-	if ws.Col > 0 && ws.Row > 0 {
-		size.CellWidth, size.CellHeight = int(ws.Xpixel/ws.Col), int(ws.Ypixel/ws.Row)
-	}
-	return size, nil
+	columns, rows, cell, err := host.TTYSize(fd)
+	return rexplugin.Size{
+		Columns: columns, Rows: rows, CellWidth: int(cell.W), CellHeight: int(cell.H),
+	}, err
 }
 
 // ttySizes sends the size of a terminal after each change, until ctx ends.

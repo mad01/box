@@ -11,6 +11,8 @@ import (
 
 	"github.com/mad01/box/internal/board"
 	"github.com/mad01/box/internal/boardconfig"
+	"github.com/mad01/box/internal/host"
+	"github.com/mad01/box/internal/input"
 	"github.com/mad01/box/internal/source"
 )
 
@@ -76,15 +78,15 @@ func runBoard(path string) error {
 	}
 	l := &launcher{dir: cfg.Dir}
 	feed := func(send func(tea.Msg)) (stop func()) { return l.startBoard(cfg, send) }
-	if err := runProgram(board.New(cfg, l), feed); err != nil {
+	if err := host.Run(board.New(cfg, l), feed); err != nil {
 		return fmt.Errorf("board: %w", err)
 	}
 	return nil
 }
 
 // startBoard starts what fills the panels of the board l launches for: the
-// inputs of cfg, and the runner of each text panel. They give the board a
-// board.PanelMsg through send. Call it before the board gets any message. The
+// inputs of cfg, and the runner of each text panel. They give the board an
+// input.PanelMsg through send. Call it before the board gets any message. The
 // stop it returns ends them all together and waits for them.
 func (l *launcher) startBoard(cfg boardconfig.Config, send func(tea.Msg)) (stop func()) {
 	closePreviews := l.attach(cfg, send)
@@ -117,7 +119,7 @@ func startSources(cfg boardconfig.Config, host boardHost, send func(tea.Msg)) (s
 			_ = source.Start(
 				ctx,
 				spec,
-				func(msg tea.Msg) { send(board.PanelMsg{Panel: i, Msg: msg}) },
+				func(msg tea.Msg) { send(input.PanelMsg{Panel: i, Msg: msg}) },
 			)
 		})
 	}

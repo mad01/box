@@ -10,6 +10,7 @@ import (
 	"testing/synctest"
 	"time"
 
+	"github.com/mad01/box/internal/host"
 	"github.com/mad01/box/internal/rexplugin"
 )
 
@@ -24,13 +25,13 @@ func flowMessage(cards string) string {
 		{"id":"done","title":"Merged"}],"cards":[` + cards + `]}]`
 }
 
-func applyFlow(t *testing.T, b *flowBlock, messages string) applyResult {
+func applyFlow(t *testing.T, b *flowBlock, messages string) host.ApplyResult {
 	t.Helper()
 	got, err := b.Call(t.Context(), applyMethod, json.RawMessage(`{"messages":`+messages+`}`))
 	if err != nil {
 		t.Fatal(err)
 	}
-	return got.(applyResult)
+	return got.(host.ApplyResult)
 }
 
 // openedFlow is a flow block with an open terminal, in a synctest bubble.

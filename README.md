@@ -192,6 +192,80 @@ read it as an option.
 `box docs` prints the full reference: every field and rule, both modes
 and the failure modes. The same text is in [operating.md](operating.md).
 
+## Use the list in a Go program
+
+The Go package `github.com/mad01/box/cardlist` is the list of `box list` as a
+Bubble Tea v2 model, for a Go program that wants the card list inside its own
+screen:
+
+```go
+list := cardlist.New(cardlist.Config{
+	Style:   cardlist.CardSpace,
+	Starter: cardlist.ProcessStarter{}, // starts run actions as box list does
+	Emitter: s,                         // gets the emit actions
+})
+go cardlist.Read(r, program.Send) // the same JSON Lines
+```
+
+Your model passes messages on to the list and draws the list's view below its own
+rows. `cardlist.Below` makes the screen size and the mouse fit the list's part of
+the screen:
+
+```go
+func (s *screen) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	_, cmd := s.list.Update(cardlist.Below(msg, myRows))
+	return s, cmd
+}
+```
+
+`Pictures: true` draws the cards as images, as `box list --pictures` does. Then
+your model passes two more things on, and `cardlist.Run` runs the program instead
+of `tea.NewProgram`, since one writer has to place every image:
+
+```go
+func (s *screen) SetPen(pen cardlist.Pen)      { s.list.SetPen(pen) }
+func (s *screen) Pictures() []cardlist.Picture { return s.list.Pictures(myRows) }
+```
+
+The images move down with the list and never cover your rows. A terminal that
+shows no images gets text.
+
+`cardlist.Image` puts an image of your own on the screen, such as a logo in the
+rows above the list. Return it with the pictures of the list for as long as it
+should show:
+
+```go
+func (s *screen) Pictures() []cardlist.Picture {
+	// s.logo is an image.Image: what png.Decode returned, once.
+	logo := cardlist.Image("logo", s.logo, cardlist.Place{Row: 0, Column: 0, Rows: 2, Columns: 4})
+	return append(s.list.Pictures(myRows), logo)
+}
+```
+
+- It is made smaller to fit in those cells and keeps its shape. It is never made
+  larger, so hand over a larger image for that.
+- To work out the cells from the size of your image, ask the pen that `SetPen` gets:
+  `pen.Cell()` is the width and height of a cell in pixels. In a test of your model,
+  `cardlist.PenForTest(8, 16)` makes a pen with cells of that size.
+- What is transparent in it stays so, on a light terminal and on a dark one. It
+  lies over your text, so leave its cells blank.
+- To change it, return another `image.Image` with the same id. Never draw on one
+  you returned. An image of a type of your own is best a pointer: one that `==`
+  cannot compare is sent for every frame.
+- At most a million pixels of it are sent. A larger image is made smaller first.
+- Where the terminal shows no images, nothing is drawn. `SetPen` tells you: until it
+  gets a pen that is not `cardlist.Pen{}`, show text there instead.
+
+The id of a card, from `CursorID` or in your `Emitter`, and the argv in a `Starter`
+of your own are what the feed sent, escape sequences included. Give them to commands
+as they are, and put them through `cardlist.Sanitize` before you draw them.
+
+The [example](cardlist/example_test.go) is a whole program.
+
+It is one list, not a framework. Any 0.x release may change it, so pin a
+version. The messages are the stable part
+([why](docs/adr/0003-cardlist-is-a-public-go-package.md)).
+
 ## Debugging by hand
 
 - `box doctor` checks that `/dev/tty` opens, TERM is set and not `dumb`,
@@ -223,5 +297,7 @@ there first, then update the reference in `operating.md`. See
 - [architecture](architecture.md): internal structure and data flow
 - [operating](operating.md): the protocol reference, both modes, failure
   modes and first moves (printed by `box docs`)
+- [cardlist](cardlist/example_test.go): a Go program with the list inside its
+  own screen
 - [why](why.md): why this component exists
 - [config](config.md): flags and environment

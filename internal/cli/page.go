@@ -8,6 +8,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/spf13/cobra"
 
+	"github.com/mad01/box/internal/host"
 	"github.com/mad01/box/internal/pageview"
 )
 
@@ -49,7 +50,7 @@ func runPage(stdout io.Writer, path string, cfg pageview.Config) error {
 	}
 	model := pageview.New(cfg)
 	noFeed := func(func(tea.Msg)) (stop func()) { return func() {} }
-	if err := runPictures(model, noFeed); err != nil {
+	if err := host.Run(model, noFeed); err != nil {
 		return fmt.Errorf("page: %w", err)
 	}
 	_, err = fmt.Fprintln(stdout, model.Pressed())
