@@ -32,17 +32,22 @@ box/
                      cli.ErrCanceled (Ctrl+C), 1 on other errors
   embed.go facts.go  operating doc embed + agentdoc.Facts
   operating.md       protocol reference, modes, failure modes (`box docs`)
+  cardlist/          the public Go package: the list model of list mode for
+                     another program's screen, and Run, which draws its pictures
+                     through internal/host
   internal/
     cli/             cobra commands: list, feed, flow, board, page,
-                     plugin, version, docs, doctor; tui.go opens /dev/tty and runs the
-                     program; block.go runs a view on a Rex block's
-                     terminal; blockoptions.go makes options of flags and
+                     plugin, version, docs, doctor; block.go runs a view on
+                     a Rex block's terminal; blockoptions.go makes options of flags and
                      has those of a producer and a board; cursor.go sends
                      a list block's cursor events; blockboard.go makes a
                      block of a board; popup.go opens its popups; flow.go
                      is a flow block, which runs no Bubble Tea, and
-                     flowcmd.go shows one on /dev/tty; pictures.go puts
-                     images over the text of a list or a page
+                     flowcmd.go shows one on /dev/tty
+    host/            runs a program on a terminal, with no command around it:
+                     tui.go opens /dev/tty (Run), pictures.go puts images over the
+                     text of a list or a page, and view.go shares a view
+                     between the terminals of a block
     rexplugin/       the Rex block plugin protocol `box plugin` speaks:
                      control pipes and terminal sockets, no Bubble Tea.
                      Rex does not document it, so testdata/ holds recorded
@@ -71,7 +76,8 @@ box/
                      the same as text (no I/O; it writes to a buffer)
     pageview/        the page of `box page`: reads its file, model, view
     picture/         a box of text as an image, for a list or a page, and
-                     which of them are on the screen
+                     which of them are on the screen; image.go scales an
+                     image that a program with cardlist has
     pixel/           shapes and text into images, and images onto a terminal
                      with the kitty graphics protocol; knows no cards
     textview/        one view of a board's text panel: scrolling text,
@@ -90,8 +96,8 @@ box/
 `protocol.Decode` turns the line into a typed `Message`. A store applies
 it; the view draws the store. Stores and views do no I/O, so their tests
 drive them with messages and key presses. The only side effects sit in
-`internal/cli` (the terminal) and `listview/action.go` (starting a `run`
-argv, writing an `emit` line).
+`internal/cli` and `internal/host` (the terminal) and `listview/action.go`
+(starting a `run` argv, writing an `emit` line).
 
 ## Changing the protocol
 
@@ -135,6 +141,16 @@ one.
 - **A span link is http or https only.** It goes to the terminal inside
   an escape sequence, so Decode cleans it and rejects any other scheme
   (docs/adr/0002). Draw a link only through `render.Cells.Line`.
+- **`cardlist` is public, and it is one list.** Another module imports it, so a
+  changed or dropped name there is a `feat!:`. Put nothing in it that `box list`
+  needs too, export no card type, and do not make `Model` an alias of
+  `listview.Model`: its other methods would be public too (docs/adr/0003).
+- **Only the runner puts images on a terminal.** `picture.Board` clears every
+  image there to draw anew, so a second writer would lose its own. A view returns
+  `picture.Picture`s and the `PictureWriter` in `internal/host` places them. So do
+  the lists of a program that hosts `cardlist`, and an image of its own is a
+  `cardlist.Image` (docs/adr/0003). Keep `rexplugin` and `board` out of the imports
+  of `internal/host`, or every such program gets them.
 - **Filter marks are spans, set before wrap and cut.** `listview` asks
   `match.Query.Positions` for the hits in the card's drawn text and
   `render.Mark` splits the spans, so `WrapLast` and `Cut` carry the marks

@@ -126,6 +126,11 @@ func NewPen(cell pixel.Cell, text pixel.TextSize, scheme pixel.Scheme) (*Pen, er
 	return p, nil
 }
 
+// Sized returns a pen for the same terminal that writes in another size.
+func (p *Pen) Sized(text pixel.TextSize) (*Pen, error) {
+	return NewPen(p.cell, text, p.colors.scheme)
+}
+
 func (p *Pen) face(s protocol.Span) font.Face { return p.faces[faceKey{s.Size, s.Bold}] }
 
 func (p *Pen) badgePad(s protocol.Span) float64 {

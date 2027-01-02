@@ -17,6 +17,7 @@ import (
 	"github.com/spf13/pflag"
 
 	"github.com/mad01/box/internal/flowview"
+	"github.com/mad01/box/internal/host"
 	"github.com/mad01/box/internal/input"
 	"github.com/mad01/box/internal/listview"
 	"github.com/mad01/box/internal/pixel"
@@ -49,9 +50,6 @@ const (
 	// Alternate screen, no cursor, focus reports; and back.
 	flowEnter = "\x1b[?1049h\x1b[?25l\x1b[?1004h" + pixel.WatchScheme
 	flowLeave = unwatchClicks + pixel.UnwatchScheme + "\x1b[?1004l\x1b[?25h\x1b[?1049l"
-	// What is between these two shows at once.
-	syncStart = "\x1b[?2026h"
-	syncEnd   = "\x1b[?2026l"
 )
 
 // leftClick is what the terminal sends when the left button goes down with no
@@ -184,10 +182,10 @@ func (b *flowBlock) Call(_ context.Context, method string, args json.RawMessage)
 	if err != nil {
 		return nil, err
 	}
-	result := applyResult{Errors: []applyError{}}
+	result := host.ApplyResult{Errors: []host.ApplyError{}}
 	for i, raw := range messages {
 		if err := b.take(protocol.Decode(raw)); err != nil {
-			result.Errors = append(result.Errors, applyError{Index: i, Error: err.Error()})
+			result.Errors = append(result.Errors, host.ApplyError{Index: i, Error: err.Error()})
 			continue
 		}
 		result.Applied++
@@ -403,6 +401,6 @@ func (s *flowScreen) flush() error {
 }
 
 func (s *flowScreen) write(drawn string) error {
-	_, err := io.WriteString(s.out, syncStart+drawn+syncEnd)
+	_, err := io.WriteString(s.out, host.SyncStart+drawn+host.SyncEnd)
 	return err
 }

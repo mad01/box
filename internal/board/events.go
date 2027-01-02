@@ -36,7 +36,7 @@ type Launcher interface {
 	// in the panel.
 	Popup(ev Event, done tea.ExecCallback) (tea.Cmd, error)
 	// Preview runs ev's command for text panel panel and sends its output
-	// there as an input.TextMsg in a PanelMsg, without waiting for it. It
+	// there as an input.TextMsg in an input.PanelMsg, without waiting for it. It
 	// returns the number of the run, which that message has as its Run. A
 	// newer call replaces one still running. ev.Action is empty. A command
 	// the Launcher refuses is not run: the TextMsg carries only the error.
@@ -114,7 +114,7 @@ func popupResult(p popup) tea.ExecCallback {
 		if err == nil {
 			return popupDoneMsg{}
 		}
-		return PanelMsg{
+		return input.PanelMsg{
 			Panel: p.panel,
 			Msg:   input.FailMsg{Err: fmt.Errorf("popup %s: %w", p.event.Action, err)},
 		}

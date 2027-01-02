@@ -8,6 +8,7 @@ box is one Go module, `github.com/mad01/box`, under the MIT license. It builds f
 
 - [README](README.md): what box does, how to install it and how to add it to Rex
 - [Operating](operating.md): the card protocol, every mode, the Rex blocks and the failure modes
+- [Go package](cardlist/example_test.go): a Go program with the card list inside its own screen
 - [Config](config.md): flags, environment variables and the Rex config file
 - [Why](why.md): the problem box solves
 - [Security](SECURITY.md): what counts as a security issue and how to report one
@@ -19,5 +20,6 @@ box is one Go module, `github.com/mad01/box`, under the MIT license. It builds f
 - [Releasing](docs/releasing.md): how a release is cut, and how to verify a download with cosign
 - [Decision 0001](docs/adr/0001-box-sanitizes-drawn-text.md): control characters in drawn text become spaces
 - [Decision 0002](docs/adr/0002-box-span-links-are-http-only.md): links are http or https only
+- [Decision 0003](docs/adr/0003-cardlist-is-a-public-go-package.md): the Go package `cardlist` is one list, and v0 may change it
 - [Agent instructions](CLAUDE.md): the rules and gotchas for a coding agent that changes this repo
 - [ralph recipe](recipes/box/CLAUDE.md): how a machine installs box through a ralph recipe source

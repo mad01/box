@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/mad01/box"
+	"github.com/mad01/box/internal/host"
 	"github.com/mad01/moon-kit/agentdoc/agentcli"
 	"github.com/mad01/moon-kit/buildinfo"
 )
@@ -19,7 +20,7 @@ var ErrUsage = errors.New("usage")
 
 // ErrCanceled marks a mode the user ended with Ctrl+C, or that an interrupt
 // signal ended. main exits with ExitCanceled on it and prints nothing.
-var ErrCanceled = errors.New("canceled")
+var ErrCanceled = host.ErrCanceled
 
 // ExitCanceled is the exit status of a canceled mode: 128 plus the number of
 // the interrupt signal, as a shell reports a command Ctrl+C ended.

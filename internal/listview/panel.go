@@ -77,8 +77,9 @@ func (m *Model) rowPictures(g grid) []picture.Picture {
 	for _, c := range g.panels(m.top, body) {
 		all = append(all, picture.Picture{
 			ID:  c.card.ID,
+			Pen: m.pen,
 			Top: float64(start) + c.top,
-			To:  float64(start + body + m.margin()),
+			To:  m.pictureEnd(),
 			Look: picture.Look{
 				Shape: picture.ShapeRow, First: c.first, Last: c.last,
 				Columns: m.width, Rows: panelRow,

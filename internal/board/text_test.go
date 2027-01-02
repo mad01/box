@@ -52,7 +52,7 @@ func flip(m *Model, key string) {
 
 // answer sends the output of the run the board asked for last.
 func answer(m *Model, starter *fakeStarter, text string, err error) {
-	m.Update(PanelMsg{Panel: 1, Msg: input.TextMsg{Text: text, Err: err, Run: starter.runs}})
+	m.Update(input.PanelMsg{Panel: 1, Msg: input.TextMsg{Text: text, Err: err, Run: starter.runs}})
 }
 
 // assertShows checks that the screen has every text in want, and none that
@@ -202,7 +202,7 @@ func TestAFlipToAFinishedViewStopsTheRun(t *testing.T) {
 	if want := []string{"1:b", "1:stop"}; !slices.Equal(starter.previews, want) {
 		t.Errorf("previews = %q, want %q", starter.previews, want)
 	}
-	m.Update(PanelMsg{Panel: 1, Msg: input.TextMsg{Text: "a late diff", Run: late}})
+	m.Update(input.PanelMsg{Panel: 1, Msg: input.TextMsg{Text: "a late diff", Run: late}})
 	assertShows(t, m, "the summary", "no: a late diff")
 }
 
@@ -237,7 +237,7 @@ func TestALoadingTextPanel(t *testing.T) {
 		m.View().Content, want) {
 		t.Errorf("screen = %q, want a dim loading", m.View().Content)
 	}
-	m.Update(PanelMsg{Panel: 1, Msg: input.TextMsg{Text: "text of a", Run: first}})
+	m.Update(input.PanelMsg{Panel: 1, Msg: input.TextMsg{Text: "text of a", Run: first}})
 	assertShows(t, m, "loading", "no: text of a")
 	answer(m, starter, "text of b", nil)
 	assertShows(t, m, "text of b", "no: loading")

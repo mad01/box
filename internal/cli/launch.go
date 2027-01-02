@@ -11,6 +11,7 @@ import (
 
 	"github.com/mad01/box/internal/board"
 	"github.com/mad01/box/internal/boardconfig"
+	"github.com/mad01/box/internal/input"
 	"github.com/mad01/box/internal/listview"
 	"github.com/mad01/box/internal/source"
 )
@@ -63,7 +64,7 @@ func (l *launcher) attach(cfg boardconfig.Config, send func(tea.Msg)) (closeAll 
 	for i, p := range cfg.Panels {
 		if p.Input.Cursor != nil {
 			l.previews[i] = source.NewPreview(func(msg tea.Msg) {
-				send(board.PanelMsg{Panel: i, Msg: msg})
+				send(input.PanelMsg{Panel: i, Msg: msg})
 			})
 		}
 	}

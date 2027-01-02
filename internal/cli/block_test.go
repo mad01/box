@@ -14,6 +14,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/mad01/box/internal/host"
 	"github.com/mad01/box/internal/listview"
 	"github.com/mad01/box/internal/rexplugin"
 )
@@ -136,15 +137,15 @@ func (o *output) take() string {
 }
 
 // apply calls the block's apply method with messages, a JSON array.
-func apply(t *testing.T, b *cardBlock, messages string) applyResult {
+func apply(t *testing.T, b *cardBlock, messages string) host.ApplyResult {
 	t.Helper()
 	got, err := b.Call(t.Context(), applyMethod, json.RawMessage(`{"messages":`+messages+`}`))
 	if err != nil {
 		t.Fatalf("apply %s: %v", messages, err)
 	}
-	result, ok := got.(applyResult)
+	result, ok := got.(host.ApplyResult)
 	if !ok {
-		t.Fatalf("apply returned a %T, want an applyResult", got)
+		t.Fatalf("apply returned a %T, want a host.ApplyResult", got)
 	}
 	return result
 }
@@ -194,7 +195,7 @@ func TestListBlockTakesKeys(t *testing.T) {
 		o.drawn()
 		o.press(t, "\x1b[B") // down
 		o.drawn()
-		if id, _ := o.view.view.(*listview.Model).CursorID(); id != "b" {
+		if id, _ := o.view.Model().(*listview.Model).CursorID(); id != "b" {
 			t.Errorf("after down the cursor is on card %q, want b", id)
 		}
 		o.press(t, "first")
@@ -384,7 +385,7 @@ func TestApplyReportsEachBadMessage(t *testing.T) {
 			{"type":"card","id":"b","lines":[]},
 			{"type":"remove","id":"gone"}
 		]`)
-		want := applyResult{Applied: 2, Errors: []applyError{
+		want := host.ApplyResult{Applied: 2, Errors: []host.ApplyError{
 			{Index: 1, Error: `protocol: unknown message type "nope"`},
 			{Index: 2, Error: "liststore: card id is required"},
 			{Index: 3, Error: "protocol: invalid message: card: lines: got 0, want 1 to 3"},
@@ -474,7 +475,7 @@ func TestFeedBlockReportsEachBadMessage(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		block := newBlockWith(t, "feed", nil, nil)
 		got := apply(t, block, `[{"type":"card","lines":["no id is fine"]},{"type":"nope"}]`)
-		want := []applyError{{Index: 1, Error: `protocol: unknown message type "nope"`}}
+		want := []host.ApplyError{{Index: 1, Error: `protocol: unknown message type "nope"`}}
 		if got.Applied != 1 || !slices.Equal(got.Errors, want) {
 			t.Errorf("apply = %+v, want 1 applied and the errors %+v", got, want)
 		}

@@ -62,9 +62,10 @@ func (m *Model) Pictures() []picture.Picture {
 			}
 			all = append(all, picture.Picture{
 				ID:     c.ID,
+				Pen:    m.pen,
 				Column: (i - first) * (g.cellWidth + columnGap),
 				Top:    float64(start+row) - pictureAbove,
-				To:     float64(start + end + m.margin()),
+				To:     m.pictureEnd(),
 				Look:   look,
 			})
 		}
@@ -72,6 +73,10 @@ func (m *Model) Pictures() []picture.Picture {
 	}
 	return all
 }
+
+// pictureEnd is the row the pictures end above: the footer, also in a pane with no
+// room for a card, where they would lie over what is below the list.
+func (m *Model) pictureEnd() float64 { return float64(max(m.height-1, 0)) }
 
 // leftOut reports whether grid row r has no room for all of its pictures, which
 // are never cut. The one at the top shows as far as it fits.

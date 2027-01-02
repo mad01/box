@@ -143,7 +143,7 @@ func (m *Model) Pictures() []picture.Picture {
 			continue
 		}
 		all = append(all, picture.Picture{
-			ID: fmt.Sprint(i), Column: b.column, Top: float64(b.row - m.top),
+			ID: fmt.Sprint(i), Pen: m.pen, Column: b.column, Top: float64(b.row - m.top),
 			To: float64(m.bodyHeight()),
 			Look: picture.Look{
 				Columns: b.columns, Rows: float64(b.rows) - boxSpace, Lead: boxLead,

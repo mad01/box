@@ -11,7 +11,9 @@ builds, signs and uploads the binary.
 
 - `fix:` bumps the patch version.
 - `feat:` bumps the minor version.
-- `feat!:` (or a `BREAKING CHANGE:` footer) bumps the major version.
+- `feat!:` (or a `BREAKING CHANGE:` footer) bumps the minor version while box is
+  on v0 (`bump-minor-pre-major` in `release-please-config.json`), and the major
+  version from v1 on.
 - `chore:`, `docs:`, `ci:` and the like cut no release.
 
 The current version lives in `.release-please-manifest.json`. release-please

@@ -85,6 +85,18 @@ func TestPicturesStayAboveTheFooter(t *testing.T) {
 	}
 }
 
+func TestPicturesStayInALowPane(t *testing.T) {
+	for _, cards := range []string{pictureCards, rowCards} {
+		for height := range 5 {
+			for _, p := range modelOf(t, cards, height).Pictures() {
+				if last := float64(max(height-1, 0)); p.To > last {
+					t.Errorf("height %d: picture %s may reach row %v, want %v", height, p.ID, p.To, last)
+				}
+			}
+		}
+	}
+}
+
 func TestPicturesAreWhole(t *testing.T) {
 	for height := 7; height < 20; height++ {
 		m := pictureModel(t, height)

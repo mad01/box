@@ -37,4 +37,6 @@ same protocol. A producer moves from one to the other without a rewrite.
 
 No saved state between runs, no network, no layout language beyond 1 to 3
 lines per card. box is not a general TUI framework; a
-view that needs more is its own program.
+view that needs more is its own program. The Go package `cardlist` does not
+change that: it is the one list of `box list`, for a Go program that wants it
+inside its own screen (docs/adr/0003).

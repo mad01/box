@@ -16,11 +16,10 @@ import (
 	"github.com/charmbracelet/colorprofile"
 	"github.com/spf13/pflag"
 
-	"github.com/mad01/box/internal/board"
 	"github.com/mad01/box/internal/feedview"
-	"github.com/mad01/box/internal/input"
+	"github.com/mad01/box/internal/host"
 	"github.com/mad01/box/internal/listview"
-	"github.com/mad01/box/internal/protocol"
+	"github.com/mad01/box/internal/pixel"
 	"github.com/mad01/box/internal/rexplugin"
 	"github.com/mad01/box/internal/source"
 )
@@ -92,14 +91,6 @@ func (e eventEmitter) Emit(action, id string) error {
 	return e.events.Emit(actionEvent, listview.Emitted{Action: action, ID: id})
 }
 
-// cardView is the model of a mode, as a block shows it.
-type cardView interface {
-	tea.Model
-	// Apply does what Update does with line, and returns why the view did not
-	// take it.
-	Apply(line input.LineMsg) error
-}
-
 // blockFlavor is a kind of block: one mode of box.
 type blockFlavor struct {
 	name, title, description string
@@ -139,9 +130,9 @@ func cardSetup(view func(events blockEvents) (*pflag.FlagSet, newCardView)) bloc
 			if err != nil {
 				return nil, err
 			}
-			b := &cardBlock{view: newSharedView(v), stop: stopView}
+			b := &cardBlock{view: host.NewSharedView(v), stop: stopView}
 			if len(producer.Argv) > 0 {
-				p := source.StartProducer(producer, b.view.receive)
+				p := source.StartProducer(producer, b.view.Receive)
 				b.stop = func() {
 					p.Stop()
 					stopView()
@@ -155,7 +146,7 @@ func cardSetup(view func(events blockEvents) (*pflag.FlagSet, newCardView)) bloc
 // newCardView makes the view of a block with the producer given, whose Argv is
 // empty when the block has none, or says why the options do not fit the view.
 // stop ends what the view does by itself.
-type newCardView func(producer source.Request) (view cardView, stop func(), err error)
+type newCardView func(producer source.Request) (view host.CardView, stop func(), err error)
 
 // listBlockView has the run actions of the cards start as the producer does,
 // so env and cwd count without a producer too.
@@ -165,7 +156,7 @@ func listBlockView(events blockEvents) (*pflag.FlagSet, newCardView) {
 	var cursorEvents bool
 	flags.BoolVar(&cursorEvents, "cursor-events", false,
 		"send the event cursor when the cursor comes to rest on another card")
-	return flags, func(producer source.Request) (cardView, func(), error) {
+	return flags, func(producer source.Request) (host.CardView, func(), error) {
 		cfg.Starter = actionStarter{env: producer.Env, dir: producer.Dir}
 		list := listview.New(cfg)
 		if !cursorEvents {
@@ -179,7 +170,7 @@ func listBlockView(events blockEvents) (*pflag.FlagSet, newCardView) {
 func feedBlockView(blockEvents) (*pflag.FlagSet, newCardView) {
 	var cfg feedview.Config
 	flags := feedFlags(&cfg)
-	return flags, func(producer source.Request) (cardView, func(), error) {
+	return flags, func(producer source.Request) (host.CardView, func(), error) {
 		if len(producer.Argv) == 0 && (producer.Env != nil || producer.Dir != "") {
 			return nil, nil, errors.New("env and cwd need a command")
 		}
@@ -197,7 +188,7 @@ func (f blockFlavor) optionsSchema() (json.RawMessage, error) {
 // cardBlock is a Rex block that shows one of the modes. It keeps its cards
 // while no terminal is open, so messages can come before the first one.
 type cardBlock struct {
-	view *sharedView
+	view *host.SharedView
 	// stop ends the commands that fill the view and waits for them, and has
 	// the view send no more events.
 	stop func()
@@ -236,7 +227,7 @@ func (b *cardBlock) Call(_ context.Context, method string, args json.RawMessage)
 	if method != applyMethod {
 		return nil, fmt.Errorf("no method %s", method)
 	}
-	view, ok := b.view.view.(cardView)
+	view, ok := b.view.Model().(host.CardView)
 	if !ok {
 		return nil, fmt.Errorf("%s: a board takes no messages, its panels have inputs", applyMethod)
 	}
@@ -244,7 +235,7 @@ func (b *cardBlock) Call(_ context.Context, method string, args json.RawMessage)
 	if err != nil {
 		return nil, err
 	}
-	return b.view.apply(view, messages), nil
+	return b.view.Apply(view, messages), nil
 }
 
 // applyMessages returns the messages in the arguments of applyMethod.
@@ -290,11 +281,11 @@ func (b *cardBlock) RunTerminal(ctx context.Context, t rexplugin.Terminal) error
 
 	out := io.Writer(newlineWriter{t.Output})
 	var model tea.Model = b.view
-	if b.view.wantsPictures() {
-		w := newPictureWriter(out, b.view, cellOf(t.Size))
-		size.pictures, out, model = w, w, pictured{sharedView: b.view, writer: w}
+	if b.view.WantsPictures() {
+		w := host.NewPictureWriter(out, b.view, cellOf(t.Size))
+		size.pictures, out, model = w, w, w.Model()
 	}
-	err := runOn(model, b.changes(ctx, t.Resized, size),
+	err := host.RunOn(model, b.changes(ctx, t.Resized, size),
 		tea.WithContext(ctx),
 		tea.WithInput(t.Input),
 		tea.WithOutput(out),
@@ -312,7 +303,7 @@ func (b *cardBlock) RunTerminal(ctx context.Context, t rexplugin.Terminal) error
 	return err
 }
 
-// changes returns the feed of a program on a terminal of the block, for runOn.
+// changes returns the feed of a program on a terminal of the block, for host.RunOn.
 // It puts each size from resized in size and sends it, and sends a changedMsg
 // when the view changed, until it is stopped or ctx ends.
 func (b *cardBlock) changes(
@@ -335,7 +326,7 @@ func (b *cardBlock) changes(
 			}
 		}()
 		// Taken before the program first draws, so no change falls in between.
-		changed := b.view.nextChange()
+		changed := b.view.NextChange()
 		go func() {
 			for {
 				select {
@@ -344,7 +335,7 @@ func (b *cardBlock) changes(
 				case <-size.forProgram:
 					send(*size.newest.Load())
 				case <-changed:
-					changed = b.view.nextChange()
+					changed = b.view.NextChange()
 					send(changedMsg{})
 				}
 			}
@@ -365,10 +356,15 @@ func (b *cardBlock) Close() error {
 type terminalSize struct {
 	newest atomic.Pointer[tea.WindowSizeMsg]
 	// pictures takes the size of a cell; nil without pictures.
-	pictures *pictureWriter
+	pictures *host.PictureWriter
 	// forProgram and forPopup get a value when the size changed. Each holds
 	// one, so a set waits for neither.
 	forProgram, forPopup chan struct{}
+}
+
+// cellOf returns the size of a cell on a terminal, zero when it does not say.
+func cellOf(size rexplugin.Size) pixel.Cell {
+	return pixel.Cell{W: float64(size.CellWidth), H: float64(size.CellHeight)}
 }
 
 func newTerminalSize(size rexplugin.Size) *terminalSize {
@@ -379,8 +375,7 @@ func newTerminalSize(size rexplugin.Size) *terminalSize {
 
 func (s *terminalSize) set(size rexplugin.Size) {
 	if s.pictures != nil {
-		cell := cellOf(size)
-		s.pictures.cell.Store(&cell)
+		s.pictures.SetCell(cellOf(size))
 	}
 	s.newest.Store(&tea.WindowSizeMsg{Width: size.Columns, Height: size.Rows})
 	for _, changed := range []chan struct{}{s.forProgram, s.forPopup} {
@@ -406,96 +401,3 @@ func (w newlineWriter) Write(p []byte) (int, error) {
 // changedMsg makes a program draw the view again after something else, such as
 // a new card or a key in another terminal, changed it.
 type changedMsg struct{}
-
-// sharedView is a view several goroutines use at a time: the program of each
-// open terminal, which takes it as its model, the calls that apply messages to
-// it, and the commands that fill it. Terminals open at the same time share all
-// of it, the size too, which is that of the terminal that sent one last.
-type sharedView struct {
-	mu   sync.Mutex
-	view tea.Model // stays the one it was made with
-	// lines counts the messages applied so far, bad ones included, so the
-	// footer numbers them as it numbers lines on stdin. The lines of a
-	// producer have numbers of their own.
-	lines int
-	// changed is closed at the next change, and a new one takes its place.
-	changed chan struct{}
-}
-
-func newSharedView(view tea.Model) *sharedView {
-	return &sharedView{view: view, changed: make(chan struct{})}
-}
-
-func (v *sharedView) Init() tea.Cmd { return v.view.Init() }
-
-func (v *sharedView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	_, cmd := v.view.Update(msg)
-	switch msg.(type) {
-	case tea.KeyPressMsg, tea.PasteMsg, tea.MouseClickMsg, tea.MouseWheelMsg, board.PanelMsg:
-		v.tellChanged() // the program that got it draws anyway, but others do not
-	}
-	return v, cmd
-}
-
-func (v *sharedView) View() tea.View {
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	return v.view.View()
-}
-
-// nextChange returns a channel that is closed when the view next changes.
-func (v *sharedView) nextChange() <-chan struct{} {
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	return v.changed
-}
-
-// tellChanged has the open terminals draw the view again. The caller holds mu.
-func (v *sharedView) tellChanged() {
-	close(v.changed)
-	v.changed = make(chan struct{})
-}
-
-// receive gives the view a message of a command that fills it, as a program
-// gives it the messages of input.Read.
-func (v *sharedView) receive(msg tea.Msg) {
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	v.view.Update(msg)
-	v.tellChanged()
-}
-
-// applyResult is what applyMethod returns.
-type applyResult struct {
-	Applied int          `json:"applied"`
-	Errors  []applyError `json:"errors"`
-}
-
-// applyError says why the message at Index, counted from 0, was not applied.
-type applyError struct {
-	Index int    `json:"index"`
-	Error string `json:"error"`
-}
-
-// apply decodes messages and applies them in order to view, which is the one v
-// shares, as input.Read and the view do with lines on stdin. A bad one does not
-// stop the rest. Open terminals draw the result once, with all of them applied.
-func (v *sharedView) apply(view cardView, messages []json.RawMessage) applyResult {
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	result := applyResult{Errors: []applyError{}}
-	for i, raw := range messages {
-		v.lines++
-		msg, err := protocol.Decode(raw)
-		err = view.Apply(input.LineMsg{Line: v.lines, Message: msg, Err: err})
-		if err != nil {
-			result.Errors = append(result.Errors, applyError{Index: i, Error: err.Error()})
-			continue
-		}
-		result.Applied++
-	}
-	v.tellChanged()
-	return result
-}

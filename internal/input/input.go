@@ -51,6 +51,14 @@ type TextMsg struct {
 	Run uint64
 }
 
+// PanelMsg carries a message for one panel of a board: a LineMsg, a FailMsg or
+// an EndMsg from that panel's input, or a TextMsg for a text panel. Panel
+// indexes the board file's layout, 0 or 1. Read sends none.
+type PanelMsg struct {
+	Panel int
+	Msg   tea.Msg
+}
+
 // maxLineBytes caps one input line, its line ending ("\n" or "\r\n") not
 // counted.
 const maxLineBytes = 16 << 20
