@@ -49,16 +49,15 @@ func (m *Model) Pictures() []picture.Picture {
 		first, last := g.bounds(r)
 		for i := first; i < last; i++ {
 			c := m.store.VisibleCard(i)
-			isCursor := i == m.store.Cursor()
 			look := picture.Look{
 				Columns: g.cellWidth,
 				Rows:    float64(height) + pictureAbove + pictureBelow,
 				Lead:    (pictureAbove + pictureBelow) / 2,
 				Tone:    c.Tone,
 				Edge:    c.Edge,
-				Cursor:  isCursor,
+				Cursor:  i == m.store.Cursor(),
 				Marked:  m.store.IsMarked(c.ID),
-				Lines:   g.textLines(m.source(c, isCursor)),
+				Lines:   g.textLines(i),
 			}
 			all = append(all, picture.Picture{
 				ID:     c.ID,

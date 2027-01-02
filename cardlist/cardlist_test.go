@@ -267,3 +267,24 @@ func TestAProgramDrawsAnID(t *testing.T) {
 		t.Errorf("the view has %d line breaks with the card, want %d", got, before)
 	}
 }
+
+// Bold text is wider in a picture, so a title that nearly fills its card takes a
+// second row under the cursor only.
+func TestATitleAtTheEdgeUnderTheCursor(t *testing.T) {
+	const words = "fix: close the idle streams of a client before the server ends, then go on and on"
+	title := strings.Repeat(words, 2)
+	for _, cell := range [][2]int{{10, 22}, {17, 36}} {
+		pen := cardlist.PenForTest(cell[0], cell[1])
+		for n := 80; n <= 130; n++ {
+			p := newParent(cardlist.Config{WrapLast: true, Pictures: true}, 86, 30)
+			p.list.SetPen(pen)
+			feed(p, fmt.Sprintf(`{"type":"card","id":"a","lines":[%q]}`, title[:n]),
+				`{"type":"card","id":"b","lines":["the card below"]}`)
+			top := rowOf(p, "the card below")
+			press(p, keyDown)
+			if moved := top - rowOf(p, "the card below"); moved < 0 || moved > 1 {
+				t.Errorf("cell %v, %d characters: the card below moved up by %d rows", cell, n, moved)
+			}
+		}
+	}
+}

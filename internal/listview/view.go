@@ -87,10 +87,12 @@ func (m *Model) columns() int {
 // textWidth returns the cells a card's text takes in its column.
 func (g grid) textWidth() int { return g.style.TextWidth(g.cellWidth - gutterWidth) }
 
-// textLines returns the rows of text a card with lines draws: lines, the last
-// one on two rows when wrapLast is set and it is wider than the text width.
-// Bold takes no cells, so a line made bold gives as many rows.
-func (g grid) textLines(lines []protocol.Line) []protocol.Line {
+// textLines returns the rows of text visible card i draws: its styled lines, the
+// last one on two rows when wrapLast is set and it is wider than the text width.
+// All that draws a card or needs its height asks here, since the style counts for
+// the width: in a picture bold text is wider, and so is a badge a mark splits.
+func (g grid) textLines(i int) []protocol.Line {
+	lines := g.styledLines(i)
 	if !g.wrapLast || len(lines) == 0 {
 		return lines
 	}
@@ -98,6 +100,18 @@ func (g grid) textLines(lines []protocol.Line) []protocol.Line {
 		return g.pen.WrapLast(lines, g.cellWidth)
 	}
 	return g.cells.WrapLast(lines, g.textWidth())
+}
+
+// styledLines returns the lines of visible card i with the text the filter
+// matches marked, and the first line bold on the cursor card.
+func (g grid) styledLines(i int) []protocol.Line {
+	c := g.store.VisibleCard(i)
+	lines := render.Mark(c.Lines, g.store.Query().Positions(c.Text()))
+	if i == g.store.Cursor() && len(lines) > 0 {
+		lines = slices.Clone(lines)
+		lines[0] = render.Bold(lines[0])
+	}
+	return lines
 }
 
 // rows returns how many grid rows the visible cards fill.
@@ -116,8 +130,7 @@ func (g grid) height(r int) int {
 	h := 0
 	first, end := g.bounds(r)
 	for i := first; i < end; i++ {
-		c := g.store.VisibleCard(i)
-		h = max(h, len(g.textLines(c.Lines)))
+		h = max(h, len(g.textLines(i)))
 	}
 	return h
 }
@@ -247,8 +260,7 @@ func (m *Model) gridRow(g grid, r int) []string {
 	lines := g.height(r)
 	rows := make([]string, g.style.Rows(lines))
 	for i := first; i < end; i++ {
-		c := m.store.VisibleCard(i)
-		for k, cell := range m.cell(g, c, i == m.store.Cursor(), lines) {
+		for k, cell := range m.cell(g, i, lines) {
 			if i > first {
 				rows[k] += gap
 			}
@@ -261,43 +273,33 @@ func (m *Model) gridRow(g grid, r int) []string {
 	return rows
 }
 
-// cell draws card c in the style, with room for lines rows of text, in a
+// cell draws visible card i in the style, with room for lines rows of text, in a
 // column of g, gutter included. The gutter bars run down every row of the
 // card itself, its box included: the focus bar for the cursor card, the mark
 // bar for a marked card. The cursor card's first line is bold, on both rows
 // when it wraps. The text the filter matches is marked where the drawn lines
 // hold it: a card with match text of its own may match on text it does not
 // draw, and then shows fewer marks or none.
-func (m *Model) cell(g grid, c protocol.Card, isCursor bool, lines int) []string {
+func (m *Model) cell(g grid, i, lines int) []string {
+	c := m.store.VisibleCard(i)
 	bounds := render.CardBounds{Width: g.cellWidth - gutterWidth, Lines: lines}
 	textWidth := g.textWidth()
-	wrapped := g.textLines(m.source(c, isCursor))
+	wrapped := g.textLines(i)
 	text := make([]string, len(wrapped))
-	for i, l := range wrapped {
-		text[i] = m.cells.Line(l, c.Tone, textWidth)
+	for k, l := range wrapped {
+		text[k] = m.cells.Line(l, c.Tone, textWidth)
 	}
 	rows, card := g.style.Draw(m.cells, text, bounds)
-	bars := m.gutter(c.ID, isCursor)
-	for i, row := range rows {
+	bars := m.gutter(c.ID, i == m.store.Cursor())
+	for k, row := range rows {
 		switch {
-		case i < card:
-			rows[i] = bars + row
+		case k < card:
+			rows[k] = bars + row
 		case row != "":
-			rows[i] = noGutter + row
+			rows[k] = noGutter + row
 		}
 	}
 	return rows
-}
-
-// source returns the lines of c as they are drawn: the text the filter matches
-// marked, and the first line bold on the cursor card.
-func (m *Model) source(c protocol.Card, isCursor bool) []protocol.Line {
-	lines := render.Mark(c.Lines, m.store.Query().Positions(c.Text()))
-	if isCursor && len(lines) > 0 {
-		lines = slices.Clone(lines)
-		lines[0] = render.Bold(lines[0])
-	}
-	return lines
 }
 
 // gutter draws the gutter of a card's rows: the dim focus bar when it is
