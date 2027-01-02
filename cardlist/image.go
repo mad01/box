@@ -33,7 +33,7 @@ type Place struct{ Row, Column, Rows, Columns int }
 // image is a new one. Whether img is another one is what == says. An img of a type
 // that == cannot compare, such as a struct with a slice in it, is another one each
 // time, so it goes to the terminal for every frame. A pointer to it does not, and
-// every image of the standard library is one.
+// the pixel images of the standard library, such as *image.NRGBA, are pointers.
 //
 // A nil img shows nothing, and neither does a nil pointer in it.
 //
