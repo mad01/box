@@ -223,6 +223,10 @@ func TestLauncherStartsACardsOwnRunAction(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			// The action prints where it is with no symlinks in the path.
+			if own, err = filepath.EvalSymlinks(own); err != nil {
+				t.Fatal(err)
+			}
 			out := filepath.Join(dir, "out")
 			l := &launcher{boardHost: tc.host, dir: dir}
 			script := `printf '%s\n' "$(pwd -P) $WORD" >"$1"`

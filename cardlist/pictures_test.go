@@ -352,3 +352,96 @@ func TestRunKeepsTheModelOfTheLastUpdate(t *testing.T) {
 		t.Errorf("the parent counted %d updates after one more than %d", got, before)
 	}
 }
+
+// swapped is a parent whose Update returns the next model on a key.
+type swapped struct {
+	*screenOf
+	next tea.Model
+}
+
+// screenOf is a parent that counts the pens it gets.
+type screenOf struct {
+	titled
+	pens []Pen
+}
+
+func newScreenOf() *screenOf {
+	s := &screenOf{titled: titled{list: New(Config{Pictures: true})}}
+	s.list.Update(tea.WindowSizeMsg{Width: 50, Height: 20})
+	Read(strings.NewReader(numbered(1)[0]), func(msg tea.Msg) { s.list.Update(msg) })
+	return s
+}
+
+func (s *screenOf) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	s.titled.Update(msg)
+	return s, nil
+}
+
+func (s *screenOf) SetPen(pen Pen) {
+	s.pens = append(s.pens, pen)
+	s.titled.SetPen(pen)
+}
+
+func (s *swapped) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if _, ok := msg.(tea.KeyPressMsg); ok {
+		return s.next, nil
+	}
+	s.screenOf.Update(msg)
+	return s, nil
+}
+
+// A program may have a model per screen, and Update returns that of the next one.
+func TestTheNextModelGetsThePen(t *testing.T) {
+	second := newScreenOf()
+	first := &swapped{screenOf: newScreenOf(), next: second}
+	r := record(t, first, 20)
+	r.send(tea.KeyPressMsg{Code: tea.KeyDown})
+	if got := len(placements(t, r.drawn(t))); got != 1 {
+		t.Errorf("the next model has %d pictures, want 1", got)
+	}
+	r.send(tea.KeyPressMsg{Code: tea.KeyDown})
+	if len(second.pens) != 1 || len(first.pens) != 1 {
+		t.Errorf("the models got %d and %d pens, want 1 each", len(first.pens), len(second.pens))
+	}
+
+	// The first one comes back after the pictures went, so it has an old pen.
+	r.view.SetPen(nil)
+	r.view.model = &swapped{screenOf: second, next: first}
+	r.send(tea.KeyPressMsg{Code: tea.KeyDown})
+	if last := first.pens[len(first.pens)-1]; last != (Pen{}) {
+		t.Error("the first model still has a pen after the pictures went")
+	}
+}
+
+// Before the terminal answers, a call of SetPen would say that it did.
+func TestTheNextModelGetsNoPenBeforeTheFirst(t *testing.T) {
+	second := newScreenOf()
+	r := recordText(t, &swapped{screenOf: newScreenOf(), next: second}, 20)
+	r.send(tea.KeyPressMsg{Code: tea.KeyDown})
+	if len(second.pens) != 0 {
+		t.Errorf("the next model got %d pens, want none", len(second.pens))
+	}
+}
+
+// A parent may scroll its rows with the list, so that the list starts above the
+// screen.
+func TestListAboveTheScreenIsCut(t *testing.T) {
+	const height = 30
+	at := func(top int) []placed {
+		list := New(Config{Pictures: true})
+		return placements(t, record(t, titled{list: list, top: top}, height, numbered(3)...).drawn(t))
+	}
+	whole := at(0)
+	rows := whole[0].top/cellHeight + 1 // into the first card
+	got := at(-rows)
+	if len(got) != len(whole) {
+		t.Fatalf("the pictures are at %v, want %d", got, len(whole))
+	}
+	for i := range whole {
+		top, bottom := whole[i].top-rows*cellHeight, whole[i].bottom-rows*cellHeight
+		if got[i].top != max(0, top) || got[i].bottom != bottom {
+			t.Errorf("picture %d goes from %d to %d, want %d to %d",
+				i, got[i].top, got[i].bottom, max(0, top), bottom)
+		}
+	}
+}

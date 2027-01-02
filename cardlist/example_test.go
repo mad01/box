@@ -81,6 +81,7 @@ func (s *screen) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (s *screen) View() tea.View {
 	id, _ := s.list.CursorID()
+	id = cardlist.Sanitize(id) // it comes from the feed as it is, see CursorID
 	left := "" // of the title: blank cells for the logo, where it shows
 	if s.pictures {
 		left = strings.Repeat(" ", logoColumns)

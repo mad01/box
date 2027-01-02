@@ -43,7 +43,8 @@ func (p Picture) imageSize(cell pixel.Cell) image.Point {
 }
 
 // fit returns the largest size of the shape of img that is in box, no larger than
-// img, and at most maxPixels. It is zero when one of the two is empty.
+// img, and at most maxPixels. An img too thin for that shape is a pixel wide or
+// high. The size is zero when one of the two is empty.
 func fit(img, box image.Point) image.Point {
 	if min(img.X, img.Y, box.X, box.Y) <= 0 {
 		return image.Point{}
@@ -51,7 +52,11 @@ func fit(img, box image.Point) image.Point {
 	w, h := float64(img.X), float64(img.Y)
 	scale := min(1, float64(box.X)/w, float64(box.Y)/h, math.Sqrt(maxPixels/(w*h)))
 	const rounding = 1e-6 // a side as long as that of the box is not a pixel short
-	return image.Pt(max(1, int(w*scale+rounding)), max(1, int(h*scale+rounding)))
+	side := func(length float64) int {
+		// With less than a pixel made one, the other side alone can be over the limit.
+		return min(maxPixels, max(1, int(length*scale+rounding)))
+	}
+	return image.Pt(side(w), side(h))
 }
 
 // scaled returns img in another size. What is transparent in it stays so.

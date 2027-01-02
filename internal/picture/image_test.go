@@ -23,6 +23,8 @@ func TestFit(t *testing.T) {
 		{"smaller than the box", image.Pt(10, 20), image.Pt(100, 100), image.Pt(10, 20)},
 		{"a side of less than a pixel", image.Pt(5000, 1), image.Pt(100, 100), image.Pt(100, 1)},
 		{"more than maxPixels", image.Pt(8000, 2000), image.Pt(9000, 9000), image.Pt(2000, 500)},
+		{"a long row of pixels", image.Pt(3_000_000, 1), image.Pt(4_000_000, 9), image.Pt(maxPixels, 1)},
+		{"a long column of pixels", image.Pt(1, 3_000_000), image.Pt(9, 4_000_000), image.Pt(1, maxPixels)},
 		{"an empty image", image.Pt(0, 10), image.Pt(100, 100), image.Point{}},
 		{"an empty box", image.Pt(10, 10), image.Pt(100, 0), image.Point{}},
 		{"a box of less than nothing", image.Pt(10, 10), image.Pt(-5, 10), image.Point{}},
@@ -66,12 +68,21 @@ func (p pixels) Bounds() image.Rectangle {
 func (p pixels) At(x, _ int) color.Color { return p[x] }
 
 func TestImageOfATypeGoCannotCompare(t *testing.T) {
-	b := NewBoard(pixel.Cell{W: 10, H: 20})
-	p := Picture{ID: "a", Image: make(pixels, 9), To: 1, Look: Look{Columns: 1, Rows: 1}}
-	for range 2 {
-		got, err := b.Show([]Picture{p})
-		if err != nil || strings.Count(got, "a=t,") != 1 {
-			t.Errorf("Show = %q, %v, want the image sent", got, err)
-		}
+	img := make(pixels, 9)
+	for _, tt := range []struct {
+		name  string
+		img   image.Image
+		again int // how often the second Show sends it
+	}{{"the image", img, 1}, {"a pointer to it", &img, 0}} {
+		t.Run(tt.name, func(t *testing.T) {
+			b := NewBoard(pixel.Cell{W: 10, H: 20})
+			p := Picture{ID: "a", Image: tt.img, To: 1, Look: Look{Columns: 1, Rows: 1}}
+			for _, want := range []int{1, tt.again} {
+				got, err := b.Show([]Picture{p})
+				if err != nil || strings.Count(got, "a=t,") != want {
+					t.Errorf("Show = %q, %v, want the image sent %d times", got, err, want)
+				}
+			}
+		})
 	}
 }

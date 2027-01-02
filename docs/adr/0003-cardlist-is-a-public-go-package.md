@@ -3,8 +3,8 @@
 **Date:** 2027-01-02
 **Status:** Accepted
 
-**Scope:** `box`: `cardlist`, and `internal/listview`, `internal/input` and
-`internal/host`, which it passes its calls to.
+**Scope:** `box`: `cardlist`, and `internal/listview`, `internal/input`,
+`internal/host` and `internal/protocol`, which it passes its calls to.
 
 ## Context
 
@@ -45,6 +45,11 @@ framework. These were the questions:
 - Cards go in as JSON Lines through `cardlist.Read`, and no card type is
   exported. So every card passes `protocol.Decode`, which takes the control
   characters out of the text box draws (ADR-0001).
+- The id of a card and the argv of a run action come out of the package as the feed
+  sent them, since ADR-0001 keeps both verbatim for commands. box never draws them,
+  but a program around the list may, and then an escape sequence in an id would reach
+  the terminal. So the docs say that they are raw, and `cardlist.Sanitize` is the
+  cleaning box does to card text, for a program that draws one.
 - Images go through `cardlist.Run`, which is the runner of `box list`. It stays the
   only writer of images on the terminal. The program's own model returns the
   pictures of its list, moved down by its rows, and the runner places them. That

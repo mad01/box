@@ -17,8 +17,14 @@
 // An Image puts one of the parent's own, such as a logo, next to them.
 //
 // Cards go in as JSON Lines, through Read, and not as Go values. So they pass
-// the checks every card passes, and no card can send an escape sequence to the
-// terminal (docs/adr/0001). `box docs` has the messages and their fields.
+// the checks every card passes, and nothing the list draws of a card can send an
+// escape sequence to the terminal (docs/adr/0001). `box docs` has the messages and
+// their fields.
+//
+// Two things come out of the list as the feed sent them, for commands and not for
+// the screen: the id of a card, from CursorID and to an Emitter, and the argv a
+// Starter gets. Either can hold an escape sequence or a line break. A parent that
+// draws one puts it through Sanitize first.
 //
 // This is one list and not a framework for terminal UIs. While box is on v0,
 // any 0.x release may change this package, so pin a version. The messages are
@@ -35,6 +41,7 @@ import (
 	"github.com/mad01/box/internal/listview"
 	"github.com/mad01/box/internal/order"
 	"github.com/mad01/box/internal/pixel"
+	"github.com/mad01/box/internal/protocol"
 	"github.com/mad01/box/internal/render"
 )
 
@@ -68,7 +75,8 @@ const (
 
 // Starter starts the argv of a card's run action, which is never empty. The
 // list calls it from Update, so Start does not wait for the process to finish.
-// The footer shows the error it returns.
+// The footer shows the error it returns. The argv is raw data from the feed: put
+// it through Sanitize to draw it.
 type Starter interface {
 	Start(argv []string) error
 }
@@ -76,6 +84,9 @@ type Starter interface {
 // Emitter takes the name of a card's emit action, with the id of the card. The
 // list calls it from Update, so Emit must not block, and a call of the
 // program's Send there blocks for good. The footer shows the error it returns.
+//
+// The id is raw data from the feed, as it is in CursorID: put it through Sanitize
+// to draw it. The name of the action is clean.
 type Emitter interface {
 	Emit(action, id string) error
 }
@@ -113,6 +124,7 @@ type Config struct {
 // that closes on it asks EscClears.
 type Model struct {
 	list *listview.Model // not embedded, so its other methods stay internal
+	pen  Pen             // the last one SetPen got
 }
 
 // New returns a Model with no cards, waiting for its first tea.WindowSizeMsg.
@@ -180,7 +192,17 @@ func (m *Model) View() tea.View { return m.list.View() }
 
 // CursorID returns the id of the card under the cursor, and false when no card
 // is shown.
+//
+// The id is raw data from the feed, kept as it was sent so that a command finds
+// what it names. It can hold an escape sequence or a line break, so a parent never
+// draws it as it is: put it through Sanitize for that.
 func (m *Model) CursorID() (id string, ok bool) { return m.list.CursorID() }
+
+// Sanitize returns s with a space for each control character, so that it can go
+// into a View: no escape sequence and no line break is left. The list does this to
+// all it draws. It is for drawing only. A command gets the id as it came, since two
+// ids can look the same after this.
+func Sanitize(s string) string { return protocol.Sanitize(s) }
 
 // EscClears reports whether Esc still has something to clear in the list: marks,
 // those on cards the filter hides included, or a filter. A parent that has a use

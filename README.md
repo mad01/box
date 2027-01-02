@@ -247,10 +247,15 @@ func (s *screen) Pictures() []cardlist.Picture {
 - What is transparent in it stays so, on a light terminal and on a dark one. It
   lies over your text, so leave its cells blank.
 - To change it, return another `image.Image` with the same id. Never draw on one
-  you returned.
+  you returned. An image of a type of your own is best a pointer: one that `==`
+  cannot compare is sent for every frame.
 - At most a million pixels of it are sent. A larger image is made smaller first.
 - Where the terminal shows no images, nothing is drawn. `SetPen` tells you: until it
   gets a pen that is not `cardlist.Pen{}`, show text there instead.
+
+The id of a card, from `CursorID` or in your `Emitter`, and the argv in a `Starter`
+of your own are what the feed sent, escape sequences included. Give them to commands
+as they are, and put them through `cardlist.Sanitize` before you draw them.
 
 The [example](cardlist/example_test.go) is a whole program.
 

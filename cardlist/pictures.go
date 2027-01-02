@@ -3,6 +3,7 @@ package cardlist
 import (
 	"context"
 	"fmt"
+	"reflect"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -16,8 +17,9 @@ import (
 var ErrCanceled = host.ErrCanceled
 
 // Pictured is a parent model with pictures: those its lists draw of their cards, and
-// any Image of its own. Run looks for it, and never calls it at the same time as Update or View. A parent without
-// one of the two methods gets text and no error, so have the compiler check it:
+// any Image of its own. Run looks for it in the model it starts with, and never calls
+// it at the same time as Update or View. A parent without one of the two methods gets
+// text and no error, so have the compiler check it:
 //
 //	var _ cardlist.Pictured = (*screen)(nil)
 type Pictured interface {
@@ -25,6 +27,10 @@ type Pictured interface {
 	// when its cells or its colors change, and the zero Pen when there can be no
 	// pictures after all. It passes each on to the SetPen of its lists, and keeps
 	// it for a list it makes later.
+	//
+	// A model that an Update returns in place of another one gets the pen in use
+	// then. A parent that is a value and not a pointer is another model after most
+	// messages, so it can get the same pen many times, which costs its lists nothing.
 	//
 	// This is also how a parent knows whether an Image shows: with no call yet, or
 	// when pen == (Pen{}), it does not, and the parent can have text there.
@@ -41,8 +47,15 @@ type Pen struct{ pen *picture.Pen }
 type Picture struct{ picture picture.Picture }
 
 // SetPen has the list lay its cards out for pictures, or as text with the zero
-// Pen. A list without Config.Pictures stays text.
-func (m *Model) SetPen(pen Pen) { m.list.SetPen(m.penOf(pen)) }
+// Pen. A list without Config.Pictures stays text. The pen it has already changes
+// nothing.
+func (m *Model) SetPen(pen Pen) {
+	if pen == m.pen {
+		return // making it in the list's text size takes a while
+	}
+	m.pen = pen
+	m.list.SetPen(m.penOf(pen))
+}
 
 // penOf returns pen in the list's text size, or nil for a list of text.
 func (m *Model) penOf(pen Pen) *picture.Pen {
@@ -59,6 +72,10 @@ func (m *Model) penOf(pen Pen) *picture.Pen {
 // Pictures returns the pictures of the cards on screen, for a list whose first
 // row is top rows down the screen. They are cut at the first and the last row of
 // the list, so none covers a row of the parent. There are none before SetPen.
+//
+// A negative top is for a list that starts above the screen, whose first rows the
+// parent leaves out of its View. The pictures are cut at the first row of the
+// screen then.
 func (m *Model) Pictures(top int) []Picture {
 	pictures := m.list.Pictures()
 	all := make([]Picture, len(pictures))
@@ -125,10 +142,12 @@ func (w whole) Pictures() []Picture { return w.Model.Pictures(0) }
 
 // runView is a Pictured as the runner takes it, which knows nothing of the types
 // of this package. The runner keeps the model it starts with, so runView holds
-// the one the last Update returned.
+// the one the last Update returned, and sees to it that this one has the pen.
 type runView struct {
 	model  tea.Model
 	screen tea.WindowSizeMsg // the last one, zero before the first
+	pen    *picture.Pen      // the last one the runner set
+	penSet bool              // the runner set one, which can be nil
 }
 
 func (v *runView) Init() tea.Cmd { return v.model.Init() }
@@ -137,9 +156,19 @@ func (v *runView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if size, ok := msg.(tea.WindowSizeMsg); ok {
 		v.screen = size
 	}
-	var cmd tea.Cmd
-	v.model, cmd = v.model.Update(msg)
+	next, cmd := v.model.Update(msg)
+	another := !sameModel(v.model, next)
+	v.model = next
+	if another && v.penSet {
+		v.passPen()
+	}
 	return v, cmd
+}
+
+// sameModel reports whether a and b are one model. Two of a type that Go cannot
+// compare count as different.
+func sameModel(a, b tea.Model) bool {
+	return reflect.ValueOf(a).Comparable() && reflect.ValueOf(b).Comparable() && a == b
 }
 
 func (v *runView) View() tea.View {
@@ -154,14 +183,20 @@ func (v *runView) WantsPictures() bool { return true }
 func (v *runView) TextSize() pixel.TextSize { return 0 }
 
 func (v *runView) SetPen(pen *picture.Pen) {
+	v.pen, v.penSet = pen, true
+	v.passPen()
+}
+
+// passPen gives the model in use the pen of the runner.
+func (v *runView) passPen() {
 	if p := picturedOf(v.model); p != nil {
-		p.SetPen(Pen{pen})
+		p.SetPen(Pen{v.pen})
 	}
 }
 
 // Pictures returns the pictures of the parent that are on the screen. A terminal
-// has no cell outside of it: it puts a picture for one in the last row or column,
-// over what is there.
+// has no cell outside of it: it puts a picture for one in the nearest row or
+// column, over what is there.
 func (v *runView) Pictures() []picture.Picture {
 	p := picturedOf(v.model)
 	if p == nil {
@@ -173,6 +208,7 @@ func (v *runView) Pictures() []picture.Picture {
 		if shown.Column < 0 || shown.Column >= v.screen.Width {
 			continue
 		}
+		shown.From = max(shown.From, 0)
 		shown.To = min(shown.To, float64(v.screen.Height))
 		all = append(all, shown)
 	}

@@ -187,6 +187,7 @@ func TestImageWithNothingToShow(t *testing.T) {
 	img := plain(20, 20, green)
 	for name, p := range map[string]Picture{
 		"no image":             Image("a", nil, Place{Rows: 2, Columns: 4}),
+		"a nil pointer":        Image("a", (*image.NRGBA)(nil), Place{Rows: 2, Columns: 4}),
 		"an empty image":       Image("a", plain(0, 0, green), Place{Rows: 2, Columns: 4}),
 		"no cells":             Image("a", img, Place{Row: 1}),
 		"above the screen":     Image("a", img, Place{Row: -2, Rows: 2, Columns: 4}),

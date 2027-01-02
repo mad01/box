@@ -2,6 +2,7 @@ package cardlist
 
 import (
 	"image"
+	"reflect"
 
 	"github.com/mad01/box/internal/picture"
 )
@@ -29,12 +30,17 @@ type Place struct{ Row, Column, Rows, Columns int }
 // img goes to the terminal once, and again only when img or the size of its place
 // is another one, or when the terminal lost its images. So a parent decodes a PNG
 // once and keeps the result. It never draws on an img it returned here: a changed
-// image is a new one. A nil img shows nothing.
+// image is a new one. Whether img is another one is what == says. An img of a type
+// that == cannot compare, such as a struct with a slice in it, is another one each
+// time, so it goes to the terminal for every frame. A pointer to it does not, and
+// every image of the standard library is one.
+//
+// A nil img shows nothing, and neither does a nil pointer in it.
 //
 // A terminal that shows no images gets nothing for it. SetPen of Pictured says
 // which it is, so that the parent can have text there.
 func Image(id string, img image.Image, place Place) Picture {
-	if img == nil {
+	if isNil(img) {
 		return Picture{}
 	}
 	return Picture{picture.Picture{
@@ -45,4 +51,14 @@ func Image(id string, img image.Image, place Place) Picture {
 		To:     float64(place.Row + place.Rows),
 		Look:   picture.Look{Columns: place.Columns, Rows: float64(place.Rows)},
 	}}
+}
+
+// isNil reports whether img is nil or holds a nil pointer, as an image a parent
+// has not loaded does when its field has the type of the image.
+func isNil(img image.Image) bool {
+	if img == nil {
+		return true
+	}
+	v := reflect.ValueOf(img)
+	return v.Kind() == reflect.Pointer && v.IsNil()
 }

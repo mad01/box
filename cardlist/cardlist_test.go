@@ -3,6 +3,7 @@ package cardlist_test
 import (
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -234,5 +235,35 @@ func TestProcessStarterReportsAMissingProgram(t *testing.T) {
 	var starter cardlist.Starter = cardlist.ProcessStarter{}
 	if err := starter.Start([]string{"/no/such/program"}); err == nil {
 		t.Error("Start of a missing program returned nil, want an error")
+	}
+}
+
+// An id reaches a program as the producer sent it, since commands take it, so the
+// program cleans it before it draws it.
+func TestAProgramDrawsAnID(t *testing.T) {
+	const id = "a\x1b_Ga=d,d=A,q=2\x1b\\\n\u009b2Jb"
+	s := newScreen()
+	s.Update(tea.WindowSizeMsg{Width: 60, Height: 20})
+	before := strings.Count(s.View().Content, "\n")
+	line := fmt.Sprintf(`{"type":"card","id":%s,"lines":["x"],"actions":{"enter":{"emit":"go"}}}`,
+		strconv.QuoteToASCII(id))
+	line = strings.ReplaceAll(line, `\x1b`, `\u001b`)
+	cardlist.Read(strings.NewReader(line), func(msg tea.Msg) { s.Update(msg) })
+
+	if got, _ := s.list.CursorID(); got != id {
+		t.Errorf("CursorID() = %q, want %q", got, id)
+	}
+	s.Update(keyEnter)
+	if want := []string{"go " + id}; !slices.Equal(s.picked, want) {
+		t.Errorf("picked %q, want %q", s.picked, want)
+	}
+	drawn := s.View().Content
+	for _, bad := range []string{"\x1b_G", "\x1b\\", "\u009b"} {
+		if strings.Contains(drawn, bad) {
+			t.Errorf("the view has %q of the id", bad)
+		}
+	}
+	if got := strings.Count(drawn, "\n"); got != before {
+		t.Errorf("the view has %d line breaks with the card, want %d", got, before)
 	}
 }
