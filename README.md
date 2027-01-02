@@ -244,6 +244,9 @@ func (s *screen) Pictures() []cardlist.Picture {
 
 - It is made smaller to fit in those cells and keeps its shape. It is never made
   larger, so hand over a larger image for that.
+- To work out the cells from the size of your image, ask the pen that `SetPen` gets:
+  `pen.Cell()` is the width and height of a cell in pixels. In a test of your model,
+  `cardlist.PenForTest(8, 16)` makes a pen with cells of that size.
 - What is transparent in it stays so, on a light terminal and on a dark one. It
   lies over your text, so leave its cells blank.
 - To change it, return another `image.Image` with the same id. Never draw on one

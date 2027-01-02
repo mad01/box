@@ -54,7 +54,10 @@ framework. These were the questions:
   only writer of images on the terminal. The program's own model returns the
   pictures of its list, moved down by its rows, and the runner places them. That
   model is a `Pictured`. It passes each `Pen` and `Picture` on and cannot look
-  inside, so they are no way to draw.
+  inside, so they are no way to draw. The one thing a `Pen` tells is the size of a
+  cell in pixels (`Pen.Cell`), which a program needs to choose the cells for an image
+  of its own. `cardlist.PenForTest` makes a `Pen` for the tests of such a program,
+  which have no runner to get one from.
 - An image of the program's own goes the same way: `cardlist.Image` makes a
   `Picture` of an `image.Image`, an id and a box of cells. It takes a decoded image
   and not the bytes of a PNG. So the program decodes once and deals with a bad file

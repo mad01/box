@@ -445,3 +445,44 @@ func TestListAboveTheScreenIsCut(t *testing.T) {
 		}
 	}
 }
+
+// A parent sizes the place of its own image by the cells of the terminal, which can
+// change while the program runs.
+func TestPenTellsTheCellSize(t *testing.T) {
+	parent := newScreenOf()
+	r := record(t, parent, 20)
+	r.writer.SetCell(pixel.Cell{W: 2 * cellWidth, H: 2 * cellHeight})
+	r.drawn(t)
+	r.view.SetPen(nil) // the runner does this when it can show none after all
+
+	want := [][2]int{{cellWidth, cellHeight}, {2 * cellWidth, 2 * cellHeight}, {0, 0}}
+	var got [][2]int
+	for _, pen := range parent.pens {
+		width, height := pen.Cell()
+		got = append(got, [2]int{width, height})
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("the pens have cells of %v, want %v", got, want)
+	}
+}
+
+func TestPenForTest(t *testing.T) {
+	pen := PenForTest(10, 22)
+	if width, height := pen.Cell(); width != 10 || height != 22 {
+		t.Errorf("the cells are %d by %d, want 10 by 22", width, height)
+	}
+
+	list := New(Config{Pictures: true})
+	list.Update(tea.WindowSizeMsg{Width: 50, Height: 20})
+	Read(strings.NewReader(strings.Join(numbered(2), "\n")), func(msg tea.Msg) { list.Update(msg) })
+	list.SetPen(pen)
+	if got := len(list.Pictures(0)); got != 2 {
+		t.Errorf("a list with the pen has %d pictures, want 2", got)
+	}
+
+	for _, size := range [][2]int{{0, 0}, {0, 22}, {10, 0}, {-1, 22}} {
+		if PenForTest(size[0], size[1]) != (Pen{}) {
+			t.Errorf("cells of %v give a pen, want the zero Pen", size)
+		}
+	}
+}

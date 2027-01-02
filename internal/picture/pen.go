@@ -131,6 +131,9 @@ func (p *Pen) Sized(text pixel.TextSize) (*Pen, error) {
 	return NewPen(p.cell, text, p.colors.scheme)
 }
 
+// Cell returns the size of the cells p draws for.
+func (p *Pen) Cell() pixel.Cell { return p.cell }
+
 func (p *Pen) face(s protocol.Span) font.Face { return p.faces[faceKey{s.Size, s.Bold}] }
 
 func (p *Pen) badgePad(s protocol.Span) float64 {

@@ -40,8 +40,34 @@ type Pictured interface {
 	Pictures() []Picture
 }
 
-// Pen is what a list draws its pictures with. A parent only passes it on.
+// Pen is what a list draws its pictures with. A parent passes it on, and can ask
+// it for the size of a cell.
 type Pen struct{ pen *picture.Pen }
+
+// Cell returns the size of a cell of the terminal in pixels, for a parent that
+// works out the Place of an Image from the size of its image. Both are zero for the
+// zero Pen, which shows no pictures, and above zero for any other. When the size
+// changes, SetPen of Pictured gets another pen.
+func (p Pen) Cell() (width, height int) {
+	if p.pen == nil {
+		return 0, 0
+	}
+	cell := p.pen.Cell()
+	return int(cell.W), int(cell.H)
+}
+
+// PenForTest returns a pen for a terminal with cells of width by height pixels and
+// a dark background. It is for the tests of a parent, which have no terminal to get
+// a pen from: they hand it to the parent's SetPen, as Run does in a program. Each
+// call returns another pen. With a width or height that is not above zero it is the
+// zero Pen, as Run has it for a terminal that does not say how large its cells are.
+func PenForTest(width, height int) Pen {
+	pen, err := picture.NewPen(pixel.Cell{W: float64(width), H: float64(height)}, 0, pixel.Dark)
+	if err != nil {
+		return Pen{} // as the runner does when it can make no pen
+	}
+	return Pen{pen}
+}
 
 // Picture is a picture in its place on the screen. A parent only passes it on.
 type Picture struct{ picture picture.Picture }

@@ -106,7 +106,7 @@ runs, and here that is the program's own model. So that model is a
 `cardlist.Pictured`: it hands the pen on to its list, and returns what the list's
 `Pictures(top)` gives. Those are moved down by the `top` rows above the list, and
 cut at its first and last row. The parent cannot look inside a `Pen` or a
-`Picture`. The list makes a pen in its own text size of the one it gets, and each
+`Picture`, but `Pen.Cell` tells it the size of a cell. The list makes a pen in its own text size of the one it gets, and each
 picture names the pen that draws it.
 
 `cardlist.Image` makes a `picture.Picture` of an image the program has. It has no
