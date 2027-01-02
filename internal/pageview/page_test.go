@@ -140,8 +140,10 @@ func TestSpansOnAPageOfText(t *testing.T) {
 }
 
 func TestReadRefusesABadPart(t *testing.T) {
-	for _, bad := range []string{`{`, `{"edge":"red"}`, `{"share":0}`, `{"share":2}`,
-		`{"lines":[[{"text":"a","size":"huge"}]]}`, `{"lines":[[{"text":"a","badge":"star"}]]}`, `{"lines":[[{"text":"a","tab":-1}]]}`} {
+	for _, bad := range []string{
+		`{`, `{"edge":"red"}`, `{"share":0}`, `{"share":2}`,
+		`{"lines":[[{"text":"a","size":"huge"}]]}`, `{"lines":[[{"text":"a","badge":"star"}]]}`, `{"lines":[[{"text":"a","tab":-1}]]}`,
+	} {
 		if _, err := Read(strings.NewReader(bad)); err == nil {
 			t.Errorf("Read(%s) took it", bad)
 		}
